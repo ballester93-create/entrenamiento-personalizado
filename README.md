@@ -29,7 +29,7 @@ No necesitas saber nada de entrenamiento, y nunca tienes que copiar ni pegar nad
 
 Una de estas aplicaciones. Las tres trabajan directamente sobre la carpeta del proyecto, por eso no hay que copiar nada:
 
-- **Claude Code**: en la terminal, en la pestaña **Code** de la app de escritorio de Claude, o en la nube en [claude.ai/code](https://claude.ai/code).
+- **Claude Code**: en la terminal, en la pestaña **Code** de la app de escritorio de Claude, o en la nube en [claude.ai/code](https://claude.ai/code). Lee `AGENTS.md` desde la versión 2.1.277; con una anterior, crea un `CLAUDE.md` cuya única línea sea `@AGENTS.md`.
 - **Claude Desktop**, en modo **Cowork**.
 - **ChatGPT Desktop**, con **Codex**.
 
@@ -183,8 +183,7 @@ python3 scripts/coach.py render 2026-11-29 --root examples/alex
 ## Estructura
 
 ```
-AGENTS.md            instrucciones del coach (sirve para cualquier IA)
-CLAUDE.md            importa AGENTS.md + notas para Claude Code
+AGENTS.md            instrucciones del coach (las leen Claude Code, Codex y otras IA)
 goals.yaml           objetivo principal, secundarios, plazo y tiempo
 athlete.yaml         actividad actual, experiencia, salud y datos básicos
 material.yaml        lugares y material de cada uno

@@ -32,9 +32,9 @@ Da por hecho que no conoce ningún ejercicio ni ningún término técnico. Por e
 | `/feedback` | Al terminar de entrenar | `coach/feedback.md` |
 | `/rutinas` | Una vez, para dejarlo todo en automático | `coach/rutinas.md` |
 
-Lee el flujo entero antes de ejecutarlo y aplica siempre `coach/metodo.md`. Si el atleta no usa comandos, deduce el flujo por lo que pide ("¿qué toca mañana?" → `/plan`, "quiero empezar" → `/alta`).
+En Claude Code, los comandos son skills de `.claude/skills/`; en otras IA, sigue el archivo de la tabla. Lee el flujo entero antes de ejecutarlo y aplica siempre `coach/metodo.md`. Si el atleta no usa comandos, deduce el flujo por lo que pide ("¿qué toca mañana?" → `/plan`, "quiero empezar" → `/alta`).
 
-Las tareas programadas envían `rutina plan`, `rutina feedback` o `rutina test`: ejecuta ese flujo en modo rutina (`coach/rutinas.md`).
+Las tareas programadas envían `rutina plan`, `rutina feedback` o `rutina test`: ejecuta ese flujo en modo rutina (`coach/rutinas.md`). Si hay remoto, empieza con `git pull` y termina con commit y push a `main`, nunca a una rama aparte (por ejemplo `claude/…`).
 
 ## Orden de prioridad
 
@@ -58,7 +58,7 @@ Las tareas programadas envían `rutina plan`, `rutina feedback` o `rutina test`:
 
 ## Validar y entregar
 
-- Con terminal (requiere `pip install pyyaml`):
+- Ejecuta tú el script (requiere `pip install pyyaml`):
   - `python3 scripts/coach.py check [AAAA-MM-DD]` valida perfil y sesión;
   - `python3 scripts/coach.py render AAAA-MM-DD` genera la guía HTML (con errores, no la genera);
   - `python3 scripts/coach.py progress` muestra la evolución de los tests.
