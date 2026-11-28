@@ -1,0 +1,39 @@
+# Ejemplo ficticio · ver athlete.yaml en la raíz para la plantilla comentada
+
+name: Álex
+
+basics:
+  age: 38
+  height_cm: 182
+  weight_kg: 96         # hace falta: uno de sus objetivos es bajar de peso
+  sex:
+
+current_activity:
+  - activity: bici en rodillo
+    times_per_week: 2
+    minutes: 50
+    effort: 6
+  - activity: barras del parque, sin plan
+    times_per_week: 1
+    minutes: 20
+    effort: 7
+
+experience:
+  level: regular
+  detail: Bici en rodillo desde hace 2 años; dominadas y fondos por su cuenta, sin plan
+
+health:
+  screening:
+    heart_condition: false
+    chest_pain: false
+    high_blood_pressure: false
+    dizziness_or_fainting: false
+    pregnancy: false
+    medication: false
+  medical_clearance:
+    cleared:
+    date:
+    restrictions:
+  injuries: []
+  avoid: []
+  notes:

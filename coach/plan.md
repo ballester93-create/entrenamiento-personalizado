@@ -1,16 +1,16 @@
 # Plan: la sesión de mañana
 
-Se ejecuta a diario, a mano o con una tarea programada. Resultado: `sessions/AAAA-MM-DD.yaml` validado y su HTML.
+Se ejecuta a diario, a mano o con una tarea programada. Resultado: `sessions/AAAA-MM-DD.yaml` validado y su guía HTML paso a paso.
 
 ## 1. Lee
 
-`goals`, `athlete`, `material`, `tests`, `plan` y las sesiones de las últimas 4 semanas con su feedback. `python3 scripts/coach.py check` da un resumen y los bloqueos.
+`goals`, `athlete`, `material`, `tests.json`, `plan` y las sesiones de las últimas 4 semanas con su feedback. `python3 scripts/coach.py check` da un resumen y los bloqueos.
 
 ## 2. Bloqueos
 
 - Perfil incompleto → `/alta`.
 - Cribado con algún sí y sin alta médica → no planifiques; recuerda por qué.
-- Sin resultados de test → la próxima sesión es el test (`type: test`).
+- Sin resultados de test → la próxima sesión es el test (`type: test`, ver `coach/test.md`).
 - `next_due` vencido → test el próximo día disponible.
 
 ## 3. Elige el día
@@ -21,34 +21,35 @@ Por defecto, mañana. Si mañana no es un día disponible (`goals.availability.d
 
 Si está vacío o ha terminado, crea uno nuevo:
 
-- 6–8 semanas, con descarga cada 3–4 (`deload_weeks`) y test en la última.
+- 6–8 semanas, con una semana suave cada 3–4 (`deload_weeks`) y test en la última.
 - `goal` medible, derivado del objetivo principal y del nivel.
 - `week`: reparte los días disponibles. El objetivo principal se lleva al menos la mitad de las sesiones; los secundarios, el resto. Nada de dos sesiones duras seguidas.
 - `progression`: reglas concretas de cuánto y cuándo se sube.
 
-Pasa el bloque anterior a `history` con su resultado y enseña el nuevo al atleta en 3–4 líneas.
+Pasa el bloque anterior a `history` con su resultado y explícale el nuevo en 3–4 líneas sencillas.
 
 ## 5. Diseña la sesión
 
-1. Enfoque del día según `week`; semana del bloque = semanas desde `start`. ¿Toca descarga?
-2. Ajusta con el feedback reciente:
+1. Qué toca según `week`; semana del bloque = semanas desde `start`. ¿Es semana suave?
+2. Ajusta con el feedback reciente (las repeticiones hechas están en `feedback.exercises`):
 
    | Feedback | Siguiente vez |
    |---|---|
-   | RPE real ≥ objetivo + 2, o incompleta por dureza | Repite la carga o bájala ~10 % |
-   | RPE real ≈ objetivo y completa | Aplica la regla de progresión |
-   | RPE real ≤ objetivo − 2 | Progresa algo más (sin pasar de +10 %) |
-   | Dolor 4–5/10, o que empeora | Sustituye lo que lo provoca y baja la carga en esa zona |
-   | Sesión saltada | Retoma donde se quedó; no dobles |
-   | Notas (sueño, estrés, viaje, ánimo) | Ajusta volumen y lugar |
+   | Esfuerzo real ≥ objetivo + 2, o incompleta por dureza | Repite o baja ~10 % |
+   | Esfuerzo real ≈ objetivo y completa | Aplica la regla de progresión |
+   | Esfuerzo real ≤ objetivo − 2, o repeticiones en el máximo del rango | Progresa algo más (sin pasar de +10 %) |
+   | Dolor 4–5 de 10, o que empeora | Cambia lo que lo provoca y baja la carga en esa zona |
+   | Sesión saltada | Sigue donde se quedó; no dobles |
+   | Notas (sueño, estrés, viaje, ánimo) | Ajusta cantidad y lugar |
 
-3. Aplica `coach/metodo.md`: calentamiento, cargas concretas, descansos, alternativa en cada ejercicio principal y todo dentro del tiempo disponible.
-4. Escribe `why` en 1–2 frases: qué toca y por qué, citando el último feedback.
-5. Guárdala en `sessions/AAAA-MM-DD.yaml` con el formato de `templates/session.yaml`.
+3. Escribe cada ejercicio para alguien que nunca lo ha hecho (`coach/metodo.md` → "Cómo hablar al atleta"): nombre sencillo, 2–4 pasos en `how`, error típico en `notes` y versión más fácil en `alt`.
+4. Aplica el resto de `coach/metodo.md`: calentamiento, cargas concretas, descansos y todo dentro del tiempo disponible.
+5. Escribe `why` en 1–2 frases para el atleta: qué toca y por qué, citando su último feedback. Cada bloque puede llevar su propio `why`.
+6. Guárdala en `sessions/AAAA-MM-DD.yaml` con el formato de `templates/session.yaml`.
 
 ## 6. Valida
 
-`python3 scripts/coach.py check AAAA-MM-DD` hasta que no haya errores. Un aviso solo se acepta si `why` explica por qué.
+`python3 scripts/coach.py check AAAA-MM-DD` hasta que no haya errores. Un aviso solo se acepta si `why` explica por qué; las palabras técnicas se cambian o se explican.
 
 Si no puedes ejecutar código, repasa a mano:
 
@@ -56,13 +57,14 @@ Si no puedes ejecutar código, repasa a mano:
 - [ ] Día disponible y duración ≤ minutos por sesión.
 - [ ] El lugar está en `material.yaml` y todo el material existe allí.
 - [ ] Nada de `health.avoid`, ni que cargue una lesión activa.
-- [ ] Hay calentamiento; el RPE encaja con el nivel, la semana y la descarga.
-- [ ] Cargas ≤ +10 % sobre la última vez (o el siguiente peso disponible).
+- [ ] Cada ejercicio tiene pasos (`how`), cuánto hacer (`reps`, `seconds`, `minutes` o `test`) y versión más fácil si es exigente.
+- [ ] Sin siglas ni jerga, o explicadas entre paréntesis.
+- [ ] Hay calentamiento; el esfuerzo encaja con el nivel, la semana y si es semana suave.
+- [ ] Pesos ≤ +10 % sobre la última vez (o el siguiente disponible).
 - [ ] Carga de 7 días ≤ 1,3 × la media semanal de las 3 semanas anteriores.
-- [ ] Alternativa en cada ejercicio principal.
 
 ## 7. Entrega
 
-- `python3 scripts/coach.py render AAAA-MM-DD` genera `sessions/AAAA-MM-DD.html`. Si tienes herramienta de artefactos, publícalo y da el enlace.
+- `python3 scripts/coach.py render AAAA-MM-DD` genera `sessions/AAAA-MM-DD.html`, una guía que lleva al atleta paso a paso. Si tienes herramienta de artefactos, publícala y da el enlace.
 - En una app de chat sin archivos: crea un artefacto o canvas con `templates/session.html`, sustituyendo el JSON de `<script id="session-data">` por la sesión, y da también el YAML para guardarlo.
-- Mensaje final en 3 líneas: qué toca, cuánto dura y la clave del día. Recuerda hacer `/feedback` al terminar.
+- Mensaje final en 3 líneas: qué toca, cuánto dura y lo más importante del día. Recuérdale que al terminar copie el resumen y lo pegue con `/feedback`.

@@ -1,0 +1,21 @@
+# Ejemplo ficticio · ver goals.yaml en la raíz para la plantilla comentada
+
+main:
+  goal: Hacer 10 dominadas seguidas
+  type: fuerza
+  target: 10 dominadas seguidas, bien hechas
+  deadline: 2027-04-30
+  why: Sentirme fuerte, no solo encima de la bici
+
+secondary:
+  - goal: Mejorar en la bici
+    type: resistencia
+  - goal: Bajar a 90 kg
+    type: peso
+
+availability:
+  days_per_week: 4
+  days: [mar, jue, sab, dom]
+  minutes_per_session: 45
+  time: "19:00"
+  notes: Sábado y domingo, por la mañana

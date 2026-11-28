@@ -1,0 +1,89 @@
+date: 2026-11-26
+title: Barras del parque + piernas
+type: entreno
+place: parque
+duration_min: 40
+effort: 7
+block: {name: Fuerza de tirón · bloque 2, week: 2}
+why: >-
+  La semana pasada hiciste 3 dominadas en cada ronda: hoy buscamos 4 en las primeras.
+
+blocks:
+  - name: Calentamiento
+    rest_after_s: 45
+    exercises:
+      - name: Trote suave
+        equipment: zapatillas de correr
+        minutes: 2
+        effort: 3
+        how:
+          - Trota alrededor del parque a un ritmo en el que podrías charlar.
+      - name: Círculos de brazos y hombros
+        seconds: 45
+        how:
+          - De pie, con los brazos estirados a los lados.
+          - Haz círculos amplios hacia delante y luego hacia atrás.
+      - name: Colgado relajado
+        equipment: barra de dominadas
+        seconds: 20
+        how:
+          - Cuélgate con los brazos estirados y deja los hombros sueltos.
+
+  - name: Bloque A · fuerza
+    why: Dos ejercicios seguidos y descanso, 4 veces. Para cuando sientas que podrías hacer 2 más.
+    rounds: 4
+    rest_s: 90
+    rest_after_s: 60
+    exercises:
+      - name: Dominadas
+        equipment: barra de dominadas
+        reps: 3-5
+        effort: 8
+        how:
+          - Agarra la barra con las palmas hacia delante y las manos a la anchura de los hombros.
+          - Tira hasta que la barbilla pase la barra, sin balancearte.
+          - Baja controlando hasta estirar los brazos del todo.
+        alt: Bajadas lentas de 5 segundos
+      - name: Fondos en paralelas
+        equipment: paralelas
+        reps: 6-8
+        effort: 8
+        how:
+          - Sujétate en las paralelas con los brazos estirados.
+          - Baja doblando los codos hacia atrás hasta que el hombro quede a la altura del codo.
+          - Empuja hasta estirar los brazos, sin rebotar abajo.
+        alt: Fondos en el banco, con los pies en el suelo
+
+  - name: Piernas
+    exercises:
+      - name: Zancadas hacia atrás
+        sets: 3
+        reps: 10 por pierna
+        effort: 7
+        rest_s: 60
+        how:
+          - De pie, da un paso largo hacia atrás con una pierna.
+          - Baja hasta que la rodilla de atrás casi toque el suelo, con el tronco recto.
+          - Empuja con la pierna de delante para volver. Alterna las piernas.
+        alt: Sentarte y levantarte del banco
+
+  - name: Vuelta a casa
+    exercises:
+      - name: Vuelta corriendo a casa
+        equipment: zapatillas de correr
+        minutes: 5-10
+        effort: 4
+        how:
+          - Corre suave, a un ritmo en el que podrías charlar.
+          - Pulsa Terminar al llegar.
+
+feedback:
+  done: completa
+  effort: 7
+  minutes: 41
+  pain: null
+  exercises:
+    - {name: Dominadas, reps: [4, 4, 3, 3]}
+    - {name: Fondos en paralelas, reps: [8, 7, 7, 6]}
+    - {name: Zancadas hacia atrás, reps: [10, 10, 10]}
+  notes: Las dos últimas rondas de dominadas costaron mucho. Piernas bien.

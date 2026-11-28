@@ -1,0 +1,122 @@
+date: 2026-11-29
+title: Barras del parque
+type: entreno
+place: parque
+duration_min: 30
+effort: 7
+block: {name: Fuerza de tirón · bloque 2, week: 2}
+why: >-
+  El jueves hiciste 4, 4, 3 y 3 dominadas y 8, 7, 7 y 6 fondos: hoy repetimos, buscando una
+  más en las últimas rondas. Sin piernas: el martes 01/12 es el test de potencia en la bici.
+
+blocks:
+  - name: Calentamiento
+    why: Hombros y omóplatos listos antes de colgarte con todo tu peso.
+    rest_after_s: 45
+    exercises:
+      - name: Trote suave
+        equipment: zapatillas de correr
+        seconds: 60
+        effort: 3
+        how:
+          - Trota alrededor del parque a un ritmo en el que podrías charlar.
+      - name: Círculos de brazos y hombros
+        seconds: 45
+        how:
+          - De pie, con los brazos estirados a los lados.
+          - Haz círculos amplios hacia delante y luego hacia atrás.
+          - Termina abriendo y cerrando los brazos delante del pecho.
+      - name: Bajar los hombros colgado
+        equipment: barra de dominadas
+        reps: 8
+        how:
+          - Cuélgate de la barra con los brazos estirados.
+          - Sin doblar los codos, baja los hombros lejos de las orejas y junta los omóplatos.
+          - Aguanta un segundo y suelta.
+        notes: Es un movimiento pequeño; los codos no se doblan.
+      - name: Colgado relajado
+        equipment: barra de dominadas
+        seconds: 20
+        how:
+          - Cuélgate con los brazos estirados y deja los hombros sueltos.
+          - Respira tranquilo.
+      - name: Flexiones fáciles
+        reps: 8
+        how:
+          - Manos en el suelo, algo más abiertas que los hombros; cuerpo recto de la cabeza a los pies.
+          - Baja despacio hasta casi tocar el suelo con el pecho y sube.
+        alt: Flexiones con las rodillas apoyadas
+      - name: Dominadas de prueba
+        equipment: barra de dominadas
+        reps: 2-3
+        how:
+          - Haz 2 dominadas fáciles, como se explica en el bloque A.
+          - "Si no salen limpias, haz 3 bajadas lentas: sube de un salto y baja contando hasta 3."
+
+  - name: Bloque A · fuerza
+    why: >-
+      Dos ejercicios seguidos y descanso, 4 veces: tirar y empujar con todo tu peso. Para
+      cuando sientas que podrías hacer 2 más: es para ganar fuerza, no para acabar agotado.
+    rounds: 4
+    rest_s: 90
+    rest_note: Descanso completo; sacude los brazos y respira.
+    rest_after_s: 60
+    exercises:
+      - name: Dominadas
+        equipment: barra de dominadas
+        reps: 3-5
+        effort: 8
+        how:
+          - Agarra la barra con las palmas hacia delante y las manos a la anchura de los hombros.
+          - Tira hasta que la barbilla pase la barra, sin balancearte.
+          - Baja controlando hasta estirar los brazos del todo.
+        notes: Si haces menos de 3, completa con bajadas lentas de 5 segundos (sube de un salto).
+        alt: Bajadas lentas de 5 segundos
+      - name: Fondos en paralelas
+        equipment: paralelas
+        reps: 6-8
+        effort: 8
+        how:
+          - Sujétate en las paralelas con los brazos estirados.
+          - Baja doblando los codos hacia atrás hasta que el hombro quede a la altura del codo.
+          - Empuja hasta estirar los brazos, sin rebotar abajo.
+        alt: Fondos en el banco, con los pies en el suelo
+
+  - name: Bloque B · más repeticiones
+    why: Dos ejercicios seguidos, 3 veces, para pecho, brazos y abdomen.
+    rounds: 3
+    rest_s: 60
+    rest_note: Agua y a por la siguiente ronda.
+    exercises:
+      - name: Flexiones con los pies en el banco
+        equipment: banco
+        reps: 10-12
+        effort: 7
+        how:
+          - Pies en el banco (40–50 cm de alto) y manos en el suelo, algo más abiertas que los hombros.
+          - Mantén el cuerpo recto, sin dejar caer la cadera.
+          - Baja en 2 segundos hasta casi tocar el suelo con el pecho y sube.
+        alt: Flexiones normales en el suelo
+      - name: Rodillas al pecho colgado
+        equipment: barra de dominadas
+        reps: 8-10
+        effort: 7
+        how:
+          - Cuélgate de la barra con los brazos estirados.
+          - Sube las rodillas hacia el pecho sin balancearte.
+          - Bájalas despacio, contando hasta 2.
+        alt: Rodillas al pecho sentado en el banco
+
+  - name: Vuelta a casa
+    why: Es un extra para soltar las piernas; no se aprieta.
+    exercises:
+      - name: Vuelta corriendo a casa
+        equipment: zapatillas de correr
+        minutes: 5-10
+        effort: 4
+        how:
+          - Corre suave, a un ritmo en el que podrías charlar.
+          - Si llevas reloj, que el pulso no pase de 145.
+          - Pulsa Terminar al llegar.
+
+feedback:

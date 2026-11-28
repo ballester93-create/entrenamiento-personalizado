@@ -1,0 +1,23 @@
+# Ejemplo ficticio · ver plan.yaml en la raíz para la plantilla comentada
+
+block:
+  name: Fuerza de tirón · bloque 2
+  start: 2026-11-16
+  weeks: 6
+  deload_weeks: [4]
+  goal: 4 rondas de 5 dominadas; mantener la potencia en la bici
+
+week:
+  mar: {focus: "Bici: intervalos (el 01/12, test de potencia)", place: casa, effort: 7}
+  jue: {focus: "Barras del parque: tirar, empujar y piernas", place: parque, effort: 7}
+  sab: {focus: "Bici larga a ritmo de charla", place: casa, effort: 4}
+  dom: {focus: "Barras del parque: tirar, empujar y abdomen", place: parque, effort: 7}
+
+progression:
+  - "Dominadas: rango 3–5; cuando salgan 5 en las 4 rondas con esfuerzo ≤ 8, pasar a 4–6"
+  - "Fondos y flexiones: al llegar al máximo del rango en todas las rondas, versión más difícil (pies más altos, bajar más lento)"
+  - "Bici: +5 % de tiempo en los intervalos cada semana"
+  - "Semana 4: semana suave (−30 % de series y minutos)"
+
+history:
+  - {name: Fuerza de tirón · bloque 1, start: 2026-10-05, weeks: 6, result: "Dominadas de 3 a 5 seguidas; flexiones de 22 a 27"}

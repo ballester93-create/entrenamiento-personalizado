@@ -1,62 +1,82 @@
 # Sesión · la escribe /plan como sessions/AAAA-MM-DD.yaml (coach/plan.md)
-# Validar:   python3 scripts/coach.py check AAAA-MM-DD
-# Visor:     python3 scripts/coach.py render AAAA-MM-DD
+# El atleta no sabe nada de entrenamiento: nombres sencillos y pasos claros en cada ejercicio.
+# Validar: python3 scripts/coach.py check AAAA-MM-DD · Guía HTML: python3 scripts/coach.py render AAAA-MM-DD
+# Ojo: un texto que lleve ": " va entre comillas.
 
 date: 2026-01-10
-title: Fuerza cuerpo completo
+title: Fuerza en casa
 type: entreno              # entreno | test
 place: casa                # un lugar de material.yaml
-duration_min: 40           # ≤ goals.availability.minutes_per_session
-rpe: 6                     # esfuerzo objetivo de la sesión, 1–10
+duration_min: 35           # ≤ goals.availability.minutes_per_session
+effort: 6                  # esfuerzo objetivo de la sesión, 1–10 (coach/metodo.md)
 block: {name: Base, week: 2}
 why: >-
-  Una o dos frases: qué toca hoy y por qué (semana del bloque, último feedback).
+  Una o dos frases para el atleta: qué toca hoy y por qué.
 
 blocks:
   - name: Calentamiento
-    minutes: 6
+    why: Para qué sirve este bloque, en una frase.   # opcional
+    rest_after_s: 30         # opcional: descanso al acabar el bloque
     exercises:
-      - name: Movilidad de cadera y hombros
-        reps: 10 por lado
+      - name: Andar a paso vivo
+        minutes: 3           # tiempo fijo → cuenta atrás (seconds o minutes)
+        effort: 3
+        how:
+          - Camina rápido, moviendo los brazos.
 
   - name: Fuerza
-    minutes: 24
     exercises:
-      - name: Sentadilla goblet
-        equipment: mancuernas    # material del lugar; sin este campo = peso corporal
-        sets: 3
-        reps: 8-12
-        load: 12 kg              # kg, color de banda, ritmo…
-        rpe: 7
-        rest_s: 90
-        tempo: 3-1-1             # opcional: segundos bajando-pausa-subiendo
-        notes: Talones apoyados, rodillas hacia fuera.
-        alt: Sentadilla a silla  # alternativa si molesta o no sale
+      - name: Sentadilla con mancuerna
+        equipment: mancuernas      # material del lugar; sin este campo = sin material
+        sets: 3                    # series seguidas del mismo ejercicio
+        reps: 8-12                 # número o rango; "10 por pierna" también vale
+        load: la mancuerna de 10 kg
+        effort: 7
+        rest_s: 90                 # descanso entre series
+        how:                       # OBLIGATORIO: 2–4 pasos cortos, en imperativo
+          - De pie, pies a la anchura de los hombros, con la mancuerna pegada al pecho.
+          - Baja como si te sentaras en una silla, con la espalda recta.
+          - Sube empujando el suelo con los talones.
+        notes: Las rodillas siguen la dirección de los pies.   # error típico o aviso
+        alt: Sentarte y levantarte de una silla               # versión más fácil
+        # video: https://…         # opcional; si no hay, la guía enlaza una búsqueda de vídeos
 
-  - name: Circuito de tronco
-    minutes: 6
-    rounds: 2                    # opcional: vueltas de circuito
-    rest_s: 60                   # descanso entre vueltas
+  - name: Abdomen
+    rounds: 2                      # ejercicios seguidos y descanso, N veces
+    rest_s: 60                     # descanso entre rondas
+    rest_note: Respira y bebe agua.
     exercises:
       - name: Plancha
-        reps: 30 s
-      - name: Bird dog
-        reps: 8 por lado
+        seconds: 30
+        how:
+          - Apoya los antebrazos y las puntas de los pies; el cuerpo recto como una tabla.
+          - Aprieta el abdomen y respira.
+        alt: Plancha con las rodillas apoyadas
+      - name: Puente de glúteo
+        reps: 12
+        how:
+          - Túmbate boca arriba con las rodillas dobladas y los pies apoyados.
+          - Sube la cadera apretando los glúteos y baja despacio.
 
   - name: Vuelta a la calma
-    minutes: 4
     exercises:
       - name: Andar suave
-        minutes: 2
-        intensity: RPE 2 · podrías cantar
-      - name: Estiramientos suaves
-        minutes: 2
+        minutes: 2-5               # rango → cronómetro; acaba cuando el atleta pulsa
+        how:
+          - Camina despacio hasta que la respiración vuelva a la normalidad.
 
-feedback:                  # lo rellena /feedback después de entrenar
+# Día de test (type: test): cada test es un ejercicio con su id de coach/test.md.
+#      - name: Flexiones seguidas
+#        test: pushups              # la guía pide el resultado y lo añade a test_results
+#        seconds: 30                # opcional: cuenta atrás que inicia el atleta
+#        stopwatch: true            # opcional: cronómetro (p. ej. plancha)
+#        how: [...]
+
+feedback:                  # lo rellena /feedback con el resumen de la guía
 #  done: completa           # completa | parcial | no
-#  rpe: 6                   # esfuerzo global real, 1–10
-#  minutes: 42
+#  effort: 6                # cuánto le costó, 1–10
+#  minutes: 38
 #  pain: {where: zona lumbar, score: 2, worse_during: false}   # o null
-#  exercises:               # solo lo que cambió respecto al plan
-#    - {name: Sentadilla goblet, sets_done: 3/3, actual: "3×12 · 12 kg"}
-#  notes: texto libre o transcripción del audio
+#  exercises:               # repeticiones hechas en cada serie o ronda
+#    - {name: Sentadilla con mancuerna, reps: [12, 11, 10]}
+#  notes: lo que contó, por texto o por voz

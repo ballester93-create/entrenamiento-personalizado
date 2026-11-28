@@ -14,7 +14,7 @@ current_activity:
 #  - activity: caminar
 #    times_per_week: 3
 #    minutes: 30
-#    rpe: 3             # lo dura que resulta, del 1 al 10
+#    effort: 3          # cuánto cuesta, del 1 (nada) al 10 (lo máximo)
 
 experience:
   level:                # nunca | lo_dejo | regular

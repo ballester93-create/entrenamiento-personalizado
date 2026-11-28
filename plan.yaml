@@ -4,11 +4,11 @@ block:
   name:
   start:                # AAAA-MM-DD (lunes)
   weeks:                # 6–8; la última termina con test
-  deload_weeks: []      # p. ej. [4]
+  deload_weeks: []      # semanas suaves para recuperar, p. ej. [4]
   goal:                 # qué debe conseguir este bloque, medible
 
-week: {}                # semana tipo: día disponible → enfoque, lugar y RPE objetivo
-#  mar: {focus: Intervalos andar/trotar, place: aire libre, rpe: 5}
+week: {}                # semana tipo: día disponible → qué toca, lugar y esfuerzo objetivo (1–10)
+#  mar: {focus: "Tramos de trotar y andar", place: parque, effort: 5}
 
 progression: []         # reglas concretas para subir de una sesión a la siguiente
 

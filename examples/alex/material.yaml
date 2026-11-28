@@ -1,0 +1,13 @@
+# Ejemplo ficticio · ver material.yaml en la raíz para la plantilla comentada
+
+default: parque
+places:
+  casa:
+    rodillo inteligente: mide la potencia; tiene app con test de rampa
+    bici de carretera:
+  parque:
+    barra de dominadas:
+    paralelas:
+    banco: 45 cm de alto
+    zapatillas de correr: el parque está a 5–10 min corriendo
+notes:

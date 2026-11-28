@@ -2,334 +2,573 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Sesión de entreno</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sesión de entrenamiento</title>
 <!--
-  Visor de una sesión. scripts/coach.py render sustituye el JSON de <script id="session-data">.
-  Sin script (p. ej. en una app de chat): pega ahí la sesión en JSON y abre el archivo.
+  Visor paso a paso de una sesión. scripts/coach.py render sustituye el JSON de <script id="session-data">.
+  Sin script (p. ej. en una app de chat): pega ahí la sesión en JSON.
 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-  :root {
-    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --mute: #6b6a64; --line: #e2e0d8;
-    --acc: #0f7b5f; --acc-ink: #ffffff; --soft: #e6f2ec;
+/* Una columna tipo app de bolsillo: barra de progreso, tarjeta del paso actual con el reloj grande, controles y el plan completo debajo. */
+:root {
+  --bg: #e9ece8; --surface: #f7f8f5; --ink: #161a1c; --muted: #5b6460; --line: #cfd5cf;
+  --work: #d9481f; --rest: #1f6f8b; --rest-soft: #d4e6ec; --ok: #2c7a4b;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121516; --surface: #1b1f21; --ink: #eef1ee; --muted: #9aa49f; --line: #2c3234;
+    --work: #ff6a3d; --rest: #5bb6d4; --rest-soft: #13303a; --ok: #5cc486; color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #131312; --card: #1d1d1b; --ink: #edece7; --mute: #9d9c95; --line: #34332f;
-            --acc: #45c495; --acc-ink: #0b1f17; --soft: #182a22; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 104px; }
-  .eyebrow { margin: 0; color: var(--mute); font-size: .88rem; }
-  .eyebrow::first-letter { text-transform: uppercase; }
-  h1 { font-size: 1.6rem; line-height: 1.2; margin: .2rem 0 .7rem; }
-  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .7rem; font-size: .88rem; }
-  .why { background: var(--soft); border-radius: 12px; padding: .75rem .9rem; margin: 1rem 0 .5rem; }
-  .tip { color: var(--mute); font-size: .88rem; margin: .5rem 0 0; }
-  h2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .78rem; letter-spacing: .07em;
-       text-transform: uppercase; color: var(--mute); margin: 1.7rem 0 .5rem; }
-  .ex { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .85rem .95rem; margin: .5rem 0; }
-  .ex.done { border-color: var(--acc); }
-  .ex h3 { font-size: 1.05rem; margin: 0; }
-  .rx { font-weight: 600; margin: .2rem 0 0; font-variant-numeric: tabular-nums; }
-  .sub { color: var(--mute); font-size: .88rem; margin: .25rem 0 0; }
-  .row { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .65rem; }
-  .set { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--line); background: none;
-         color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-  .set.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
-  .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
-         padding: .5rem .95rem; font: inherit; font-size: .92rem; cursor: pointer; }
-  .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 600; }
-  .ml { margin-left: auto; }
-  details { margin-top: .6rem; }
-  summary { cursor: pointer; color: var(--mute); font-size: .88rem; }
-  input[type=text], input[type=number], textarea { width: 100%; margin-top: .4rem; font: inherit; color: var(--ink);
-         background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .7rem; }
-  textarea { min-height: 6.5rem; resize: vertical; }
-  table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .6rem; }
-  th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .q { margin: 1.2rem 0; }
-  .t { display: block; font-weight: 600; margin-bottom: .45rem; }
-  .seg { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .seg input { position: absolute; opacity: 0; pointer-events: none; }
-  .seg label { border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem; cursor: pointer; background: var(--card); }
-  .seg input:checked + label { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
-  .seg input:focus-visible + label { outline: 2px solid var(--acc); outline-offset: 2px; }
-  input[type=range] { width: 100%; accent-color: var(--acc); }
-  .check { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; }
-  pre { white-space: pre-wrap; word-break: break-word; background: var(--card); border: 1px solid var(--line);
-        border-radius: 12px; padding: .8rem; font-size: .85rem; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: center; justify-content: center; gap: 1rem;
-         background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums;
-         padding: .9rem 16px calc(.9rem + env(safe-area-inset-bottom)); }
-  .bar.show { display: flex; }
-  .bar button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: .3rem .9rem; font: inherit; font-size: .9rem; }
-  [hidden] { display: none !important; }
+}
+:root[data-theme="dark"] {
+  --bg: #121516; --surface: #1b1f21; --ink: #eef1ee; --muted: #9aa49f; --line: #2c3234;
+  --work: #ff6a3d; --rest: #5bb6d4; --rest-soft: #13303a; --ok: #5cc486; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: .01em; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.meta { font-family: var(--display); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; font-size: 1.05rem; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .3s; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 10px; border-top: 6px solid var(--muted); }
+.card.work { border-top-color: var(--work); }
+.card.rest { border-top-color: var(--rest); background: var(--rest-soft); }
+.card.done { border-top-color: var(--ok); }
+.tag { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; color: var(--muted); }
+.card.work .tag { color: var(--work); }
+.card.rest .tag { color: var(--rest); }
+.name { font-family: var(--display); font-weight: 800; font-size: 2.3rem; line-height: 1.02; margin: 0; text-wrap: balance; }
+.note { color: var(--muted); margin: 0; max-width: 60ch; }
+.note b { color: var(--ink); font-weight: 600; }
+.load { margin: 0; font-size: 1.1rem; }
+.big { font-family: var(--display); font-weight: 800; font-size: clamp(4.5rem, 26vw, 8rem); line-height: .95; font-variant-numeric: tabular-nums; text-align: center; letter-spacing: -.01em; }
+.card.rest .big { color: var(--rest); }
+.card.work .big { color: var(--work); }
+.sub { text-align: center; color: var(--muted); font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: .03em; }
+.next { text-align: center; font-size: .98rem; margin: 0; }
+.next b { font-weight: 600; }
+.center { text-align: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--display); font-weight: 600; letter-spacing: .03em; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted); }
+
+details.how { border-top: 1px dashed var(--line); padding-top: 10px; }
+details.how summary { cursor: pointer; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+details.how ol { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
+a.video { color: var(--rest); font-weight: 600; text-decoration: none; }
+a.video:hover { text-decoration: underline; }
+
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.stepper output, .stepper input { font-family: var(--display); font-weight: 800; font-size: 3rem; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper input { -moz-appearance: textfield; appearance: textfield; width: 4.2ch; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 0 4px; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.lbl { color: var(--muted); font-size: .9rem; margin: 0; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 0; min-width: 0; }
+button {
+  font-family: var(--display); font-weight: 700; font-size: 1.25rem; letter-spacing: .04em; text-transform: uppercase;
+  border-radius: 12px; border: 2px solid var(--ink); background: transparent; color: var(--ink);
+  padding: 14px 12px; cursor: pointer; min-height: 56px;
+}
+button.primary { background: var(--ink); color: var(--surface); }
+.card.work button.primary { background: var(--work); border-color: var(--work); color: #fff; }
+.card.rest button.primary { background: var(--rest); border-color: var(--rest); color: #fff; }
+button.round { width: 56px; flex: 0 0 56px; font-size: 1.8rem; padding: 0; border-radius: 50%; }
+button.ghost { border-color: var(--line); color: var(--muted); font-size: .95rem; min-height: 44px; padding: 8px 6px; white-space: nowrap; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--rest); outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+
+.q { display: grid; gap: 8px; }
+.t { font-weight: 600; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { border: 2px solid var(--line); border-radius: 12px; padding: 8px 16px; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .04em; }
+.seg input:checked + label { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.seg input:focus-visible + label { outline: 3px solid var(--rest); outline-offset: 2px; }
+input[type=range] { width: 100%; accent-color: var(--work); }
+input[type=text] { width: 100%; font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.check { display: flex; gap: 8px; align-items: center; }
+textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+#sumtxt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; min-height: 150px; }
+
+.plan { display: grid; gap: 14px; }
+.plan h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 1rem; margin: 6px 0 0; color: var(--muted); }
+.blk { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.blk h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.3rem; display: flex; justify-content: space-between; gap: 8px; }
+.blk h3 small { font-weight: 600; color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.blk ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.blk li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dashed var(--line); font-size: .98rem; }
+.blk li:last-child { border-bottom: 0; }
+.blk li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.blk li.cur { font-weight: 600; color: var(--work); }
+.blk li.past { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.why { font-size: .95rem; color: var(--muted); margin: 0; }
+.summary { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.summary td { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.summary td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 10px; }
+.copied { color: var(--ok); text-align: center; font-weight: 600; min-height: 1.4em; margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
 </head>
 <body>
-<main>
-  <header id="head"></header>
-  <div id="blocks"></div>
-
-  <details class="ex">
-    <summary>Cómo medir el esfuerzo (RPE y prueba del habla)</summary>
-    <table>
-      <tr><th>RPE</th><th>Sensación</th><th>Al hablar</th></tr>
-      <tr><td>1–2</td><td>Muy fácil</td><td>Podrías cantar</td></tr>
-      <tr><td>3–4</td><td>Suave</td><td>Conversas con frases largas</td></tr>
-      <tr><td>5–6</td><td>Moderado</td><td>Frases cortas</td></tr>
-      <tr><td>7–8</td><td>Duro</td><td>Solo unas palabras</td></tr>
-      <tr><td>9–10</td><td>Máximo</td><td>No puedes hablar</td></tr>
-    </table>
-    <p class="sub">En fuerza, RPE 8 = te quedan unas 2 repeticiones; RPE 10 = no sale ni una más.</p>
-  </details>
-
-  <h2><span>Feedback</span><span>1 minuto</span></h2>
-  <form id="fb" class="ex">
-    <div class="q">
-      <span class="t">¿La hiciste?</span>
-      <div class="seg">
-        <input type="radio" name="done" id="d1" value="completa" checked><label for="d1">Completa</label>
-        <input type="radio" name="done" id="d2" value="parcial"><label for="d2">Parcial</label>
-        <input type="radio" name="done" id="d3" value="no"><label for="d3">No</label>
-      </div>
-    </div>
-    <div class="q">
-      <label class="t" for="rpe">Esfuerzo global: <span id="rpeVal"></span></label>
-      <input type="range" id="rpe" min="1" max="10" step="1">
-    </div>
-    <div class="q">
-      <label class="t" for="min">Minutos reales</label>
-      <input type="number" id="min" inputmode="numeric" min="0">
-    </div>
-    <div class="q">
-      <span class="t">¿Dolor o molestia?</span>
-      <div class="seg">
-        <input type="radio" name="pain" id="p0" value="no" checked><label for="p0">No</label>
-        <input type="radio" name="pain" id="p1" value="si"><label for="p1">Sí</label>
-      </div>
-      <div id="painBox" hidden>
-        <input type="text" id="painWhere" placeholder="¿Dónde? p. ej. rodilla derecha">
-        <label class="sub" for="painScore">Intensidad: <b id="painVal">2</b>/10</label>
-        <input type="range" id="painScore" min="0" max="10" value="2">
-        <label class="check"><input type="checkbox" id="painWorse"> Empeoró al entrenar</label>
-      </div>
-    </div>
-    <div class="q">
-      <label class="t" for="notes">¿Algo más? Sueño, energía, qué fue fácil o difícil</label>
-      <textarea id="notes" placeholder="Escribe o dicta…"></textarea>
-      <div class="row"><button type="button" class="btn" id="mic">🎤 Dictar</button><span class="sub" id="micHint"></span></div>
-    </div>
-    <button type="submit" class="btn primary">Generar feedback</button>
-  </form>
-  <div id="out" hidden>
-    <p class="sub">Pégalo en el chat con <b>/feedback</b>: el coach lo guarda en tu sesión y ajusta la siguiente.</p>
-    <pre id="yaml"></pre>
-    <div class="row"><button type="button" class="btn primary" id="copy">Copiar</button><button type="button" class="btn" id="dl">Descargar</button></div>
+<div class="wrap">
+  <div class="top">
+    <h1 id="title">Sesión</h1>
+    <div class="meta" id="clock"></div>
   </div>
-</main>
-<div class="bar" id="bar" role="status"><span id="clock"></span><button type="button" id="skip">Saltar</button></div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <p class="sr" id="live" aria-live="polite"></p>
 
-<script id="session-data" type="application/json">{"date":"2026-01-10","title":"Ejemplo · fuerza cuerpo completo","place":"casa","duration_min":30,"rpe":6,"why":"Plantilla de ejemplo. Genera la tuya con: python3 scripts/coach.py render AAAA-MM-DD","blocks":[{"name":"Calentamiento","minutes":5,"exercises":[{"name":"Movilidad general","minutes":5}]},{"name":"Fuerza","minutes":22,"exercises":[{"name":"Sentadilla goblet","equipment":"mancuernas","sets":3,"reps":"8-12","load":"10 kg","rpe":7,"rest_s":90,"alt":"Sentadilla a silla"},{"name":"Flexiones con rodillas","sets":3,"reps":"8-10","rpe":7,"rest_s":60,"alt":"Flexiones en pared"}]},{"name":"Vuelta a la calma","minutes":3,"exercises":[{"name":"Estiramientos suaves","minutes":3}]}]}</script>
+  <section class="card" id="card"></section>
+
+  <div class="row" id="nav" hidden>
+    <button class="ghost" id="btnPrev" type="button">← Atrás</button>
+    <button class="ghost" id="btnSound" type="button">Sonido sí</button>
+    <button class="ghost" id="btnEnd" type="button">Acabar</button>
+    <button class="ghost" id="btnReset" type="button">Reiniciar</button>
+  </div>
+
+  <div class="plan" id="plan"></div>
+</div>
+
+<script id="session-data" type="application/json">{"date":"2026-01-10","title":"Ejemplo","place":"casa","duration_min":10,"effort":5,"why":"Plantilla de ejemplo. Genera la tuya con: python3 scripts/coach.py render AAAA-MM-DD","blocks":[{"name":"Calentamiento","exercises":[{"name":"Andar a paso vivo","seconds":60,"effort":3,"how":["Camina rápido moviendo los brazos."]}]},{"name":"Fuerza","rounds":2,"rest_s":30,"exercises":[{"name":"Sentarte y levantarte de una silla","reps":"8-10","effort":6,"how":["Siéntate en el borde de una silla con los pies apoyados.","Levántate del todo empujando el suelo con los talones.","Vuelve a sentarte despacio."]}]}]}</script>
 <script>
-(() => {
+(function () {
   'use strict';
-  const S = JSON.parse(document.getElementById('session-data').textContent || '{}');
-  const $ = (q) => document.querySelector(q);
+  const D = JSON.parse(document.getElementById('session-data').textContent || '{}');
+  const $ = (id) => document.getElementById(id);
+  const card = $('card');
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const num = (v) => { const m = String(v ?? '').match(/\d+(?:[.,]\d+)?/g); return m ? Math.max(...m.map((x) => parseFloat(x.replace(',', '.')))) : null; };
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const restTxt = (s) => (s < 60 ? `${s} s` : s % 60 ? mmss(s) : `${s / 60} min`);
-  const talk = (r) => (r <= 2 ? 'podrías cantar' : r <= 4 ? 'conversas con frases largas' : r <= 6 ? 'hablas en frases cortas' : r <= 8 ? 'solo dices unas palabras' : 'no puedes hablar');
-  const RPE_TXT = ['', 'muy fácil', 'muy fácil', 'suave', 'suave', 'moderado', 'moderado', 'duro', 'duro', 'muy duro', 'máximo'];
+  const nums = (v) => (String(v ?? '').match(/\d+(?:[.,]\d+)?/g) || []).map((x) => parseFloat(x.replace(',', '.')));
+  const num = (v) => { const n = nums(v); return n.length ? Math.max(...n) : 0; };
+  const fmt = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const fmtUp = (s) => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const dur = (t) => (t >= 60 && t % 60 === 0 ? `${t / 60} min` : t > 60 ? fmt(t) : `${t} s`);
+  const list = (v) => (Array.isArray(v) ? v : v != null && v !== '' ? [v] : []).map(String);
+  const isRange = (v) => /\d\s*[-–]\s*\d/.test(String(v));
 
-  // Estado local: series marcadas y notas. Si el navegador no lo permite, la página funciona igual.
-  const KEY = `entreno:${S.date || 'sesion'}`;
-  let st = {};
-  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
-  st.sets = st.sets || {}; st.notes = st.notes || {};
+  // ---------- El esfuerzo, en palabras (el atleta no conoce escalas técnicas) ----------
+  const LABEL = (n) => (n <= 2 ? 'muy fácil' : n <= 4 ? 'suave' : n <= 6 ? 'moderado' : n <= 8 ? 'duro' : n === 9 ? 'muy duro' : 'máximo');
+  const TALK = (n) => (n <= 2 ? 'podrías ir cantando' : n <= 4 ? 'puedes charlar con frases largas' : n <= 6 ? 'puedes hablar con frases cortas' : n <= 8 ? 'solo te salen unas palabras' : 'no puedes hablar');
+  const LEFT = (n) => { const l = 10 - n; return l >= 4 ? 'para con margen, sintiendo que podrías hacer 4 o más' : l >= 1 ? `para cuando sientas que podrías hacer ${l} más` : 'hasta que no salga ni una más'; };
+  const FEEL = ['', 'como pasear', 'como pasear', 'suave: podría seguir mucho rato', 'suave: podría seguir mucho rato', 'costó, pero sobraba', 'costó, pero sobraba', 'duro: al final iba justo', 'duro: al final iba justo', 'muy duro: casi no podía más', 'lo máximo que podía'];
+  const effortTxt = (n, strength) => { n = Math.round(num(n)); return n ? `Esfuerzo ${n} de 10 (${LABEL(n)}): ${strength ? LEFT(n) : TALK(n)}.` : ''; };
+  const UNIT = (id) => (/_bpm$/.test(id) ? 'pulsaciones por minuto' : /_m$/.test(id) ? 'metros' : /_w$/.test(id) ? 'vatios' : /_s$/.test(id) ? 'segundos' : /_kg$/.test(id) ? 'kg' : /_cm$/.test(id) ? 'cm' : 'repeticiones');
+
+  // ---------- Pasos: cada serie, ronda, test o descanso es un paso ----------
+  const blocks = (D.blocks || []).map((b) => b || {});
+  const B = [], S = [];
+  function step(e, b, ei, pos) {
+    const s = Object.assign({ b, ei, e, name: e.name || 'Ejercicio' }, pos);
+    if (e.test) return Object.assign(s, { type: 'test', t: num(e.seconds) + num(e.minutes) * 60, stopwatch: !!e.stopwatch });
+    if (e.reps != null && e.reps !== '') return Object.assign(s, { type: 'reps', log: e.log != null ? !!e.log : !!(pos.round || pos.set) });
+    const v = e.seconds != null ? e.seconds : e.minutes;
+    if (v != null && v !== '') {
+      const unit = e.seconds != null ? 's' : 'min';
+      if (isRange(v)) return Object.assign(s, { type: 'open', label: `${v} ${unit}` });
+      return Object.assign(s, { type: 'timed', t: num(v) * (unit === 's' ? 1 : 60) });
+    }
+    return Object.assign(s, { type: 'open', label: '' });
+  }
+  blocks.forEach((b, bi) => {
+    const rounds = Math.max(1, parseInt(b.rounds, 10) || 1);
+    const exs = (b.exercises || []).filter(Boolean);
+    const note = b.rest_note || 'Respira, bebe agua y prepárate.';
+    const rest = (t, pos, txt) => { t = num(t); if (t > 0) S.push(Object.assign({ b: bi, type: 'rest', t, note: txt || note }, pos)); };
+    B.push({ title: b.name || `Bloque ${bi + 1}`, why: b.why || '', rounds });
+    for (let r = 1; r <= rounds; r++) {
+      exs.forEach((e, ei) => {
+        const sets = rounds > 1 ? 1 : Math.max(1, parseInt(e.sets, 10) || 1);
+        for (let k = 1; k <= sets; k++) {
+          const pos = rounds > 1 ? { round: r, rounds } : sets > 1 ? { set: k, sets } : {};
+          S.push(step(e, bi, ei, pos));
+          const lastInBlock = ei === exs.length - 1 && k === sets;
+          if (!lastInBlock) rest(e.rest_s, pos);
+        }
+      });
+      if (r < rounds) rest(b.rest_s, { round: r, rounds });
+    }
+    const nb = blocks[bi + 1];
+    rest(b.rest_after_s, {}, nb ? `Ahora viene: ${nb.name || 'el siguiente bloque'}.` : note);
+  });
+  const est = S.reduce((a, s) => a + (s.type === 'timed' || s.type === 'rest' ? s.t : s.type === 'reps' ? 15 + 3 * (num(s.e.reps) || 10) : s.type === 'test' ? (s.t || 60) + 30 : 0), 0);
+  const opens = S.filter((s) => s.type === 'open' && s.label).map((s) => s.label);
+  const planned = Math.round(num(D.duration_min)) || Math.max(1, Math.round(est / 60));
+  const estTxt = `~${planned} min`;
+  $('title').textContent = D.title || 'Sesión';
+  document.title = (D.title || 'Sesión') + (D.date ? ' · ' + D.date : '');
+
+  // ---------- Estado (si el navegador no deja guardarlo, funciona igual) ----------
+  const KEY = `entrenamiento:${D.date || ''}:${D.title || ''}`;
+  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, log: {}, tests: {}, sound: true, finishedAt: 0, fb: {} });
+  let st = fresh();
+  try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* sin almacenamiento */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* sin almacenamiento */ } };
 
-  // ── Cabecera ──
-  const date = new Date(`${S.date}T12:00:00`);
-  const dateTxt = isNaN(date) ? '' : date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const rpe = num(S.rpe);
-  const blk = S.block && S.block.name ? `${S.block.name}${S.block.week ? ` · sem. ${S.block.week}` : ''}` : '';
-  const chips = [S.duration_min && `${S.duration_min} min`, S.place, rpe && `RPE ${S.rpe}`, S.type === 'test' && 'Día de test', blk].filter(Boolean);
-  document.title = `${S.title || 'Sesión'}${S.date ? ` · ${S.date}` : ''}`;
-  $('#head').innerHTML = `
-    <p class="eyebrow">${esc(dateTxt)}</p>
-    <h1>${esc(S.title || 'Sesión')}</h1>
-    <div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-    ${S.why ? `<p class="why">${esc(S.why)}</p>` : ''}
-    <p class="tip">${rpe ? `Esfuerzo objetivo: ${esc(talk(rpe))}. ` : ''}Si hoy llegas con poca energía o alguna molestia, usa las alternativas y baja 1–2 puntos el esfuerzo.</p>`;
-
-  // ── Ejercicios ──
-  const EX = {};
-  const isDone = (id) => (st.sets[id] || []).filter(Boolean).length >= EX[id].sets;
-  const card = (e, id, rounds) => {
-    const sets = Number.isInteger(+e.sets) && +e.sets > 0 ? Math.min(+e.sets, 12) : rounds && rounds <= 12 ? rounds : 1;
-    const rest = num(e.rest_s);
-    EX[id] = { e, sets, rest };
-    const rx = [e.sets && e.reps ? `${e.sets} × ${e.reps}` : e.sets ? `${e.sets} series` : e.reps,
-      e.minutes && `${e.minutes} min`, e.distance, e.load, e.rpe && `RPE ${e.rpe}`].filter(Boolean).join(' · ');
-    const sub = [e.intensity, rest && `Descanso ${restTxt(rest)}`, e.tempo && `Tempo ${e.tempo}`].filter(Boolean).join(' · ');
-    const on = st.sets[id] || [];
-    const dots = Array.from({ length: sets }, (_, i) =>
-      `<button type="button" class="set${on[i] ? ' on' : ''}" data-id="${id}" data-i="${i}" aria-pressed="${!!on[i]}" aria-label="Serie ${i + 1} de ${sets}">${sets > 1 ? i + 1 : '✓'}</button>`).join('');
-    return `<article class="ex${isDone(id) ? ' done' : ''}" id="ex-${id}">
-      <h3>${esc(e.name)}</h3>
-      ${rx ? `<p class="rx">${esc(rx)}</p>` : ''}
-      ${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
-      ${e.notes ? `<p class="sub">${esc(e.notes)}</p>` : ''}
-      ${e.alt ? `<p class="sub"><b>Alternativa:</b> ${esc(e.alt)}</p>` : ''}
-      <div class="row">${dots}${rest ? `<button type="button" class="btn ml" data-rest="${rest}">⏱ ${restTxt(rest)}</button>` : ''}</div>
-      <details${st.notes[id] ? ' open' : ''}><summary>Anotar lo que hiciste</summary>
-        <input type="text" data-note="${id}" value="${esc(st.notes[id] || '')}" placeholder="p. ej. 3×12 · 14 kg, la última costó"></details>
-    </article>`;
-  };
-  $('#blocks').innerHTML = (S.blocks || []).map((b, bi) => {
-    b = b || {};
-    const meta = [b.rounds && `${b.rounds} vueltas`, b.rest_s && `descanso ${restTxt(num(b.rest_s))} entre vueltas`, b.notes].filter(Boolean).join(' · ');
-    return `<section>
-      <h2><span>${esc(b.name || 'Bloque')}</span><span>${b.minutes ? `${esc(b.minutes)} min` : ''}</span></h2>
-      ${meta ? `<p class="sub">${esc(meta)}</p>` : ''}
-      ${(b.exercises || []).map((e, ei) => card(e || {}, `${bi}-${ei}`, num(b.rounds))).join('')}
-    </section>`;
-  }).join('');
-
-  // ── Temporizador de descanso ──
-  let end = 0, iv = null, ac = null;
-  const bar = $('#bar'), clock = $('#clock');
-  function beep() {
-    if (!ac) return;
+  // ---------- Sonido, vibración y pantalla encendida ----------
+  let ac = null;
+  function audioOn() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } }
+  function beep(freq, len, vol) {
+    if (!st.sound || !ac) return;
     try {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = 880; g.gain.setValueAtTime(0.25, ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.6);
-      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.6);
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + 0.02);
     } catch (e) { /* sin audio */ }
   }
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* sin vibración */ } };
+  let lock = null;
+  async function wake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) { /* sin bloqueo */ } }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.i >= 0 && !st.finishedAt) wake(); });
+
+  // ---------- Flujo ----------
+  let lastSec = null;
+  function enter(i) {
+    st.i = i; st.endAt = 0; st.pausedLeft = 0; st.swStart = 0; st.testEnded = -1;
+    const s = S[i];
+    if (s && (s.type === 'timed' || s.type === 'rest')) st.endAt = Date.now() + s.t * 1000;
+    if (s && s.type === 'open') st.openStart = Date.now();
+    if (s && s.type === 'reps' && s.log && st.log[i] == null) { const n = nums(s.e.reps); st.log[i] = n.length ? Math.round((Math.min(...n) + Math.max(...n)) / 2) : 0; }
+    $('live').textContent = s ? (s.type === 'rest' ? 'Descanso' : s.name) : '';
+    lastSec = null; save(); render();
+  }
+  function next() {
+    if (st.i + 1 < S.length) {
+      if (S[st.i + 1].type !== 'rest') { beep(880, 0.35, 0.15); buzz([200, 80, 200]); }
+      enter(st.i + 1);
+    } else finish();
+  }
+  function finish() { st.finishedAt = Date.now(); st.endAt = 0; save(); try { if (lock) lock.release(); } catch (e) { /* nada */ } render(); }
+  function start() { audioOn(); beep(660, 0.15); wake(); const snd = st.sound; st = fresh(); st.sound = snd; st.startedAt = Date.now(); enter(0); }
+
   function tick() {
-    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    clock.textContent = left ? `Descanso ${mmss(left)}` : '¡Siguiente serie!';
-    if (left) return;
-    clearInterval(iv); beep();
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    const mine = end; setTimeout(() => { if (end === mine) bar.classList.remove('show'); }, 2500);
-  }
-  function startTimer(sec) {
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
-    end = Date.now() + sec * 1000; bar.classList.add('show');
-    clearInterval(iv); iv = setInterval(tick, 250); tick();
-  }
-  $('#skip').addEventListener('click', () => { clearInterval(iv); end = 0; bar.classList.remove('show'); });
-
-  document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('.set');
-    if (b) {
-      const id = b.dataset.id, i = +b.dataset.i, x = EX[id];
-      const arr = (st.sets[id] = st.sets[id] || []);
-      arr[i] = !arr[i];
-      b.classList.toggle('on', arr[i]); b.setAttribute('aria-pressed', String(arr[i]));
-      $(`#ex-${id}`).classList.toggle('done', isDone(id));
-      save();
-      if (arr[i] && x.rest && arr.filter(Boolean).length < x.sets) startTimer(x.rest);
-      return;
-    }
-    const r = ev.target.closest('[data-rest]');
-    if (r) startTimer(+r.dataset.rest);
-  });
-  document.addEventListener('input', (ev) => {
-    const id = ev.target.dataset && ev.target.dataset.note;
-    if (id) { st.notes[id] = ev.target.value; save(); }
-    if (ev.target.id === 'notes') { st.comment = ev.target.value; save(); }
-  });
-
-  // ── Encuesta ──
-  const rpeIn = $('#rpe');
-  rpeIn.value = rpe || 5;
-  const showRpe = () => { $('#rpeVal').textContent = `${rpeIn.value} · ${RPE_TXT[rpeIn.value]}`; };
-  rpeIn.addEventListener('input', showRpe); showRpe();
-  $('#min').value = num(S.duration_min) || '';
-  $('#notes').value = st.comment || '';
-  document.querySelectorAll('input[name=pain]').forEach((r) => r.addEventListener('change', () => { $('#painBox').hidden = $('#p0').checked; }));
-  $('#painScore').addEventListener('input', () => { $('#painVal').textContent = $('#painScore').value; });
-
-  // Dictado por voz (si el navegador lo permite; si no, el micrófono del teclado).
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    $('#mic').hidden = true;
-    $('#micHint').textContent = 'Para dictar, usa el micrófono del teclado.';
-  } else {
-    let rec = null;
-    $('#mic').addEventListener('click', () => {
-      if (rec) { rec.stop(); return; }
-      rec = new SR();
-      rec.lang = S.lang || 'es-ES'; rec.continuous = true; rec.interimResults = false;
-      rec.onresult = (e) => {
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          if (!e.results[i].isFinal) continue;
-          const n = $('#notes');
-          n.value = `${n.value.trim()} ${e.results[i][0].transcript.trim()}`.trim();
-          st.comment = n.value; save();
+    const s = S[st.i], big = $('big');
+    if (s && !st.finishedAt) {
+      if (st.endAt) {
+        const left = (st.endAt - Date.now()) / 1000, sec = Math.ceil(left);
+        if (sec !== lastSec) { if (sec <= 3 && sec >= 1) beep(520, 0.12); lastSec = sec; }
+        if (big) big.textContent = fmt(left);
+        if (left <= 0) {
+          beep(988, 0.5, 0.16); buzz([300]);
+          if (s.type === 'test') { st.endAt = 0; st.testEnded = st.i; save(); render(); } else next();
+          return;
         }
-      };
-      rec.onerror = (e) => { $('#micHint').textContent = `No se pudo dictar (${e.error}). Usa el micrófono del teclado.`; };
-      rec.onend = () => { rec = null; $('#mic').textContent = '🎤 Dictar'; };
-      rec.start(); $('#mic').textContent = '⏹ Parar';
-    });
+      } else if (s.type === 'open' && big) big.textContent = fmtUp((Date.now() - st.openStart) / 1000);
+      else if (s.type === 'test' && st.swStart && big) big.textContent = fmtUp((Date.now() - st.swStart) / 1000);
+    }
+    renderClock();
+  }
+  function renderClock() {
+    const c = $('clock');
+    if (!st.startedAt) c.textContent = estTxt;
+    else c.textContent = (st.finishedAt ? 'Total ' : 'Llevas ') + fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000);
   }
 
-  $('#fb').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const q = (v) => JSON.stringify(String(v));
-    let y = `# sesión ${S.date || ''}\nfeedback:\n`;
-    y += `  done: ${document.querySelector('input[name=done]:checked').value}\n  rpe: ${rpeIn.value}\n`;
-    const m = parseInt($('#min').value, 10);
-    if (m >= 0) y += `  minutes: ${m}\n`;
-    y += $('#p1').checked
-      ? `  pain:\n    where: ${q($('#painWhere').value.trim() || 'sin indicar')}\n    score: ${$('#painScore').value}\n    worse_during: ${$('#painWorse').checked}\n`
-      : '  pain: null\n';
-    const ticked = Object.values(st.sets).some((a) => a.some(Boolean));
-    const ex = Object.entries(EX).map(([id, { e }]) => {
-      const done = (st.sets[id] || []).filter(Boolean).length;
-      const note = (st.notes[id] || '').trim();
-      const item = { name: e.name };
-      if (ticked && Number.isInteger(+e.sets) && done < +e.sets) item.sets_done = `${done}/${e.sets}`;
-      if (note) item.actual = note;
-      return Object.keys(item).length > 1 ? item : null;
-    }).filter(Boolean);
-    if (ex.length) {
-      y += '  exercises:\n';
-      ex.forEach((o) => {
-        y += `    - name: ${q(o.name)}\n`;
-        if (o.sets_done) y += `      sets_done: ${q(o.sets_done)}\n`;
-        if (o.actual) y += `      actual: ${q(o.actual)}\n`;
+  // ---------- Pintado ----------
+  const repsBig = (r) => { const n = nums(r); return n.length >= 2 ? `${n[0]}–${n[n.length - 1]}` : n.length ? String(n[0]) : String(r); };
+  const repsExtra = (r) => String(r).replace(/\d+(?:[.,]\d+)?(\s*[-–]\s*\d+(?:[.,]\d+)?)?/g, '').trim();
+  const first = (s) => (s.round || s.set || 1) === 1;
+  function tagOf(s) { return esc(B[s.b].title) + (s.round ? ` · ronda ${s.round} de ${s.rounds}` : s.set ? ` · serie ${s.set} de ${s.sets}` : ''); }
+  function target(s) {
+    if (s.type === 'reps') { const x = repsExtra(s.e.reps); return `${repsBig(s.e.reps)} repeticiones${x ? ' ' + x : ''}`; }
+    if (s.type === 'timed') return dur(s.t);
+    if (s.type === 'test') return 'test';
+    return s.label || '';
+  }
+  function head(s, strength) {
+    const e = s.e;
+    return `<div class="tag">${tagOf(s)}</div><h2 class="name">${esc(s.name)}</h2>` +
+      (e.load ? `<p class="load">Con <b>${esc(e.load)}</b></p>` : '') +
+      (e.effort ? `<p class="note">${esc(effortTxt(e.effort, strength))}</p>` : '');
+  }
+  function guide(s, open) {
+    const e = s.e, how = list(e.how);
+    const video = e.video !== false && (typeof e.video === 'string' || s.type === 'reps' || s.type === 'test');
+    const href = typeof e.video === 'string' ? e.video : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`cómo hacer ${s.name} ejercicio`);
+    return (how.length ? `<details class="how"${open ? ' open' : ''}><summary>Cómo se hace</summary><ol>${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '') +
+      (e.notes ? `<p class="note">${esc(e.notes)}</p>` : '') +
+      (e.alt ? `<p class="note"><b>Si no te sale o te molesta:</b> ${esc(e.alt)}</p>` : '') +
+      (video ? `<a class="video" href="${esc(href)}" target="_blank" rel="noopener">▶ Ver un vídeo de cómo se hace</a>` : '');
+  }
+
+  function render() {
+    const s = S[st.i];
+    $('nav').hidden = st.i < 0 || !!st.finishedAt;
+    $('btnSound').textContent = 'Sonido ' + (st.sound ? 'sí' : 'no');
+    $('prog').style.width = (100 * (st.finishedAt ? S.length : Math.max(0, st.i)) / Math.max(1, S.length)) + '%';
+    card.className = 'card';
+    if (st.i < 0) renderStart();
+    else if (st.finishedAt || !s) renderDone();
+    else if (s.type === 'rest') renderRest(s);
+    else if (s.type === 'timed') renderTimed(s);
+    else if (s.type === 'reps') renderReps(s);
+    else if (s.type === 'test') renderTest(s);
+    else renderOpen(s);
+    renderPlan(); renderClock();
+  }
+
+  function renderStart() {
+    const d = new Date(`${D.date}T12:00:00`);
+    const dateTxt = isNaN(d) ? '' : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const eff = Math.round(num(D.effort));
+    const chips = [dateTxt, D.place, eff && `esfuerzo ${eff} de 10 (${LABEL(eff)})`].filter(Boolean);
+    card.innerHTML =
+      `<div class="tag">${D.type === 'test' ? 'Día de test' : 'Lista para empezar'}</div>` +
+      `<h2 class="name">${esc(D.title || 'Sesión')}</h2>` +
+      `<div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` +
+      (D.why ? `<p class="note">${esc(D.why)}</p>` : '') +
+      `<div class="big">${planned}</div><div class="sub">minutos aprox.</div>` +
+      `<p class="note">Te guío ejercicio a ejercicio y cada uno explica <b>cómo se hace</b>. Pulsa <b>Hecho</b> al terminar cada serie y apunta cuántas repeticiones hiciste. Los descansos cuentan solos: pitido en 3-2-1 y vibración al acabar.</p>` +
+      `<div class="row"><button class="primary" id="go" type="button">Empezar</button></div>`;
+    $('go').onclick = start;
+  }
+
+  function renderRest(s) {
+    card.classList.add('rest');
+    const n = S.slice(st.i + 1).find((x) => x.type !== 'rest');
+    card.innerHTML =
+      `<div class="tag">${tagOf(s)}</div><h2 class="name">Descanso</h2>` +
+      `<div class="big" id="big">${fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : st.pausedLeft)}</div>` +
+      (n ? `<p class="next">Después: <b>${esc(n.name)}</b> · ${esc(target(n))}</p>` : '') +
+      `<p class="note center">${esc(s.note)}</p>` +
+      `<div class="row"><button class="round" id="minus" type="button" aria-label="Quitar 15 segundos">−</button>` +
+      `<button id="pause" type="button">${st.endAt ? 'Pausa' : 'Seguir'}</button>` +
+      `<button class="round" id="plus" type="button" aria-label="Añadir 15 segundos">+</button></div>` +
+      `<div class="row"><button class="primary" id="skip" type="button">Saltar descanso</button></div>`;
+    bindTimer();
+    $('skip').onclick = next;
+  }
+
+  function renderTimed(s) {
+    card.classList.add('work');
+    card.innerHTML = head(s, false) +
+      `<div class="big" id="big">${fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : st.pausedLeft)}</div>` +
+      `<div class="row"><button id="pause" type="button">${st.endAt ? 'Pausa' : 'Seguir'}</button><button class="primary" id="skip" type="button">Hecho</button></div>` +
+      guide(s, first(s));
+    bindTimer();
+    $('skip').onclick = next;
+  }
+
+  function renderReps(s) {
+    card.classList.add('work');
+    const x = repsExtra(s.e.reps);
+    card.innerHTML = head(s, true) +
+      `<div class="big">${esc(repsBig(s.e.reps))}</div><div class="sub">repeticiones${x ? ' ' + esc(x) : ''}</div>` +
+      (s.log ? `<div class="stepper"><button class="round" id="rm" type="button" aria-label="Una menos">−</button>` +
+        `<div class="center"><output id="rv">${st.log[st.i]}</output><div class="lbl">hechas</div></div>` +
+        `<button class="round" id="rp" type="button" aria-label="Una más">+</button></div>` : '') +
+      `<div class="row"><button class="primary" id="done" type="button">Hecho ✓</button></div>` +
+      guide(s, first(s));
+    if (s.log) {
+      $('rm').onclick = () => { st.log[st.i] = Math.max(0, st.log[st.i] - 1); $('rv').textContent = st.log[st.i]; save(); };
+      $('rp').onclick = () => { st.log[st.i] += 1; $('rv').textContent = st.log[st.i]; save(); };
+    }
+    $('done').onclick = () => { audioOn(); next(); };
+  }
+
+  function renderOpen(s) {
+    card.classList.add('work');
+    const last = st.i === S.length - 1;
+    card.innerHTML = head(s, false) +
+      `<div class="big" id="big">${fmtUp((Date.now() - st.openStart) / 1000)}</div>` +
+      `<div class="sub">${s.label ? esc(s.label) + ' · ' : ''}pulsa al acabar</div>` +
+      `<div class="row"><button class="primary" id="fin" type="button">${last ? 'Terminar' : 'Hecho'}</button></div>` +
+      guide(s, first(s));
+    $('fin').onclick = next;
+  }
+
+  function renderTest(s) {
+    card.classList.add('work');
+    const id = s.e.test;
+    let clock = '', btn = '';
+    if (s.stopwatch) {
+      clock = fmtUp(st.swStart ? (Date.now() - st.swStart) / 1000 : 0);
+      btn = st.swStart ? 'Parar' : 'Empezar cronómetro';
+    } else if (s.t) {
+      clock = fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : s.t);
+      btn = st.endAt ? 'Cancelar' : 'Empezar cuenta atrás';
+    }
+    card.innerHTML = `<div class="tag">Test · ${tagOf(s)}</div><h2 class="name">${esc(s.name)}</h2>` + guide(s, true) +
+      (btn ? `<div class="big" id="big">${clock}</div>` +
+        (st.testEnded === st.i ? '<div class="sub">¡Tiempo! Apunta tu resultado</div>' : '') +
+        `<div class="row"><button id="tt" type="button">${btn}</button></div>` : '') +
+      `<label class="t center" for="tv">Tu resultado (${esc(UNIT(id))})</label>` +
+      `<div class="stepper"><button class="round" id="tm" type="button" aria-label="Uno menos">−</button>` +
+      `<input id="tv" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(st.tests[id] ?? '')}">` +
+      `<button class="round" id="tp" type="button" aria-label="Uno más">+</button></div>` +
+      `<div class="row"><button class="primary" id="done" type="button">Guardar y seguir</button></div>`;
+    const setV = (v) => { st.tests[id] = Math.max(0, v); $('tv').value = st.tests[id]; save(); };
+    $('tv').oninput = () => { st.tests[id] = $('tv').value; save(); };
+    $('tm').onclick = () => setV((Number($('tv').value) || 0) - 1);
+    $('tp').onclick = () => setV((Number($('tv').value) || 0) + 1);
+    if (btn) $('tt').onclick = () => {
+      audioOn(); wake();
+      if (s.stopwatch) {
+        if (st.swStart) { setV(Math.floor((Date.now() - st.swStart) / 1000)); st.swStart = 0; beep(988, 0.3); } else { st.swStart = Date.now(); beep(660, 0.15); }
+      } else if (st.endAt) st.endAt = 0;
+      else { st.endAt = Date.now() + s.t * 1000; st.testEnded = -1; lastSec = null; beep(660, 0.15); }
+      save(); render();
+    };
+    $('done').onclick = () => { st.swStart = 0; st.endAt = 0; next(); };
+  }
+
+  function summary() {
+    const reps = {}, rows = [], values = {};
+    S.forEach((s, i) => { if (s.type === 'reps' && s.log && st.log[i] != null) (reps[s.name] = reps[s.name] || []).push(st.log[i]); });
+    Object.keys(reps).forEach((k) => rows.push([k, reps[k].join(' · ')]));
+    S.forEach((s) => {
+      const v = s.type === 'test' ? st.tests[s.e.test] : null;
+      if (v !== '' && v != null && !isNaN(Number(v))) { values[s.e.test] = Number(v); rows.push([s.name, `${Number(v)} ${UNIT(s.e.test).replace('pulsaciones por minuto', 'ppm')}`]); }
+    });
+    const secs = ((st.finishedAt || Date.now()) - st.startedAt) / 1000;
+    rows.push(['Duración', fmtUp(secs)]);
+    const q = (v) => JSON.stringify(String(v)), f = st.fb;
+    let y = `# sesión ${D.date || ''} · ${D.title || ''}\nfeedback:\n  done: ${f.done || 'completa'}\n  effort: ${f.effort || 5}\n  minutes: ${Math.round(secs / 60)}\n`;
+    y += f.pain ? `  pain:\n    where: ${q((f.painWhere || '').trim() || 'sin indicar')}\n    score: ${f.painScore ?? 2}\n    worse_during: ${!!f.painWorse}\n` : '  pain: null\n';
+    const names = Object.keys(reps);
+    if (names.length) { y += '  exercises:\n'; names.forEach((k) => { y += `    - name: ${q(k)}\n      reps: [${reps[k].join(', ')}]\n`; }); }
+    if ((f.notes || '').trim()) y += `  notes: ${q(f.notes.trim())}\n`;
+    if (Object.keys(values).length) y += `test_results: ${JSON.stringify({ date: D.date, values })}\n`;
+    return { rows, y };
+  }
+
+  function renderDone() {
+    card.classList.add('done');
+    const f = st.fb;
+    f.done = f.done || 'completa';
+    f.effort = f.effort || Math.round(num(D.effort)) || 5;
+    const opts = [['completa', 'Sí'], ['parcial', 'A medias'], ['no', 'No']];
+    card.innerHTML =
+      `<div class="tag">Terminado</div><h2 class="name">¡Sesión hecha!</h2>` +
+      `<table class="summary"><tbody>${summary().rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` +
+      `<p class="note">Cuatro preguntas rápidas para ajustar la próxima sesión:</p>` +
+      `<div class="q"><span class="t">¿La hiciste entera?</span><div class="seg">` +
+        opts.map(([v, l]) => `<input type="radio" name="fdone" id="fd-${v}" value="${v}"${f.done === v ? ' checked' : ''}><label for="fd-${v}">${l}</label>`).join('') + `</div></div>` +
+      `<div class="q"><label class="t" for="fe">¿Cuánto te costó? <span id="fev"></span></label>` +
+        `<input type="range" id="fe" min="1" max="10" step="1" value="${f.effort}"><p class="lbl">1 = como pasear · 10 = lo máximo que podías</p></div>` +
+      `<div class="q"><span class="t">¿Te dolió algo?</span><div class="seg">` +
+        `<input type="radio" name="fpain" id="fp-no" value="no"${f.pain ? '' : ' checked'}><label for="fp-no">No</label>` +
+        `<input type="radio" name="fpain" id="fp-si" value="si"${f.pain ? ' checked' : ''}><label for="fp-si">Sí</label></div>` +
+        `<div class="q" id="painBox"${f.pain ? '' : ' hidden'}>` +
+          `<input type="text" id="fpw" placeholder="¿Dónde? Por ejemplo: hombro derecho" value="${esc(f.painWhere || '')}">` +
+          `<label class="lbl" for="fps">¿Cuánto? De 0 (nada) a 10 (muchísimo): <b id="fpsv">${f.painScore ?? 2}</b></label>` +
+          `<input type="range" id="fps" min="0" max="10" step="1" value="${f.painScore ?? 2}">` +
+          `<label class="check"><input type="checkbox" id="fpx"${f.painWorse ? ' checked' : ''}> Fue a más mientras entrenaba</label></div></div>` +
+      `<div class="q"><label class="t" for="fn">¿Algo más? Cómo dormiste, cómo te sentiste, qué fue fácil o difícil…</label>` +
+        `<textarea id="fn" placeholder="Escribe o dicta…">${esc(f.notes || '')}</textarea>` +
+        `<div class="row"><button type="button" class="ghost" id="mic">🎤 Dictar</button></div><p class="lbl" id="micHint"></p></div>` +
+      `<p class="note">Copia el resumen y pégalo en el chat con <b>/feedback</b>: lo apunto y ajusto la próxima sesión.</p>` +
+      `<textarea id="sumtxt" readonly aria-label="Resumen para el coach"></textarea>` +
+      `<div class="row"><button class="primary" id="copy" type="button">Copiar resumen</button><button id="again" type="button">Repetir</button></div>` +
+      `<p class="copied" id="copied"></p>`;
+    const upd = () => {
+      f.done = card.querySelector('input[name=fdone]:checked').value;
+      f.effort = +$('fe').value; $('fev').textContent = `${f.effort} de 10 · ${FEEL[f.effort]}`;
+      f.pain = $('fp-si').checked; $('painBox').hidden = !f.pain;
+      f.painWhere = $('fpw').value; f.painScore = +$('fps').value; $('fpsv').textContent = f.painScore; f.painWorse = $('fpx').checked;
+      f.notes = $('fn').value;
+      $('sumtxt').value = summary().y; save();
+    };
+    card.querySelectorAll('input, #fn').forEach((el) => { el.addEventListener('input', upd); el.addEventListener('change', upd); });
+    upd();
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { $('mic').hidden = true; $('micHint').textContent = 'Para dictar, usa el micrófono del teclado.'; }
+    else {
+      let rec = null;
+      $('mic').onclick = () => {
+        if (rec) { rec.stop(); return; }
+        rec = new SR(); rec.lang = D.lang || 'es-ES'; rec.continuous = true; rec.interimResults = false;
+        rec.onresult = (ev) => {
+          for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) $('fn').value = `${$('fn').value.trim()} ${ev.results[i][0].transcript.trim()}`.trim();
+          upd();
+        };
+        rec.onerror = (ev) => { $('micHint').textContent = `No se pudo dictar (${ev.error}). Usa el micrófono del teclado.`; };
+        rec.onend = () => { rec = null; $('mic').textContent = '🎤 Dictar'; };
+        rec.start(); $('mic').textContent = '⏹ Parar';
+      };
+    }
+    $('copy').onclick = () => {
+      const t = $('sumtxt');
+      const manual = () => { t.select(); $('copied').textContent = 'Selecciona el texto y cópialo a mano'; };
+      try { navigator.clipboard.writeText(t.value).then(() => { $('copied').textContent = 'Copiado'; }, manual); } catch (e) { manual(); }
+    };
+    $('again').onclick = () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); };
+  }
+
+  function bindTimer() {
+    $('pause').onclick = () => {
+      audioOn();
+      if (st.endAt) { st.pausedLeft = (st.endAt - Date.now()) / 1000; st.endAt = 0; } else st.endAt = Date.now() + st.pausedLeft * 1000;
+      save(); render();
+    };
+    const shift = (d) => {
+      if (st.endAt) st.endAt = Math.max(Date.now() + 1000, st.endAt + d * 1000);
+      else { st.pausedLeft = Math.max(1, st.pausedLeft + d); $('big').textContent = fmt(st.pausedLeft); }
+      save(); tick();
+    };
+    if ($('minus')) $('minus').onclick = () => shift(-15);
+    if ($('plus')) $('plus').onclick = () => shift(15);
+  }
+
+  function renderPlan() {
+    let html = '<h2>Plan completo</h2>';
+    B.forEach((b, bi) => {
+      const items = new Map();
+      S.forEach((s, i) => {
+        if (s.b !== bi) return;
+        const key = s.type === 'rest' ? 'r' + s.t : 'e' + s.ei;
+        if (!items.has(key)) items.set(key, { label: s.type === 'rest' ? 'Descanso' : s.name, val: '', idx: [] });
+        const it = items.get(key);
+        it.idx.push(i);
+        const times = b.rounds > 1 ? `${b.rounds} × ` : s.sets ? `${s.sets} × ` : '';
+        if (s.type === 'rest') it.val = dur(s.t) + (it.idx.length > 1 ? ` (×${it.idx.length})` : '');
+        else if (s.type === 'reps') it.val = times + repsBig(s.e.reps) + (repsExtra(s.e.reps) ? ' ' + repsExtra(s.e.reps) : '');
+        else if (s.type === 'timed') it.val = times + dur(s.t);
+        else if (s.type === 'test') it.val = 'test';
+        else it.val = s.label;
       });
-    }
-    const notes = $('#notes').value.trim();
-    if (notes) y += `  notes: ${q(notes)}\n`;
-    $('#yaml').textContent = y;
-    $('#out').hidden = false;
-    $('#out').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  $('#copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('#yaml').textContent); $('#copy').textContent = 'Copiado ✓'; } catch (e) {
-      const r = document.createRange(); r.selectNodeContents($('#yaml'));
-      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      $('#copy').textContent = 'Seleccionado: copia a mano';
-    }
-  });
-  $('#dl').addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([$('#yaml').textContent], { type: 'text/yaml' }));
-    a.download = `feedback-${S.date || 'sesion'}.yaml`; a.click();
-  });
+      html += `<div class="blk"><h3>${esc(b.title)}<small>${b.rounds > 1 ? b.rounds + ' rondas' : ''}</small></h3>` + (b.why ? `<p class="why">${esc(b.why)}</p>` : '') + '<ul>';
+      items.forEach((it) => {
+        const cur = !st.finishedAt && it.idx.includes(st.i);
+        const past = st.finishedAt || (st.i >= 0 && it.idx.every((i) => i < st.i));
+        html += `<li class="${cur ? 'cur' : past ? 'past' : ''}"><span>${esc(it.label)}</span><span>${esc(it.val)}</span></li>`;
+      });
+      html += '</ul></div>';
+    });
+    $('plan').innerHTML = html;
+  }
+
+  // ---------- Controles fijos ----------
+  $('btnPrev').onclick = () => { if (st.i > 0) enter(st.i - 1); };
+  $('btnSound').onclick = () => { st.sound = !st.sound; if (st.sound) audioOn(); save(); render(); };
+  const confirmBtn = (btn, label, ask, fn) => {
+    let armed = false;
+    btn.onclick = () => {
+      if (!armed) { armed = true; btn.textContent = ask; setTimeout(() => { armed = false; btn.textContent = label; }, 3000); return; }
+      armed = false; btn.textContent = label; fn();
+    };
+  };
+  confirmBtn($('btnEnd'), 'Acabar', '¿Acabar? Pulsa', () => { st.fb.done = 'parcial'; finish(); });
+  confirmBtn($('btnReset'), 'Reiniciar', '¿Seguro? Pulsa', () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); });
+
+  render();
+  setInterval(tick, 250);
+  if (st.i >= 0 && !st.finishedAt) wake();
 })();
 </script>
 </body>
