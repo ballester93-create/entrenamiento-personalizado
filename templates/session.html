@@ -6,7 +6,6 @@
 <title>Sesión de entrenamiento</title>
 <!--
   Visor paso a paso de una sesión. scripts/coach.py render sustituye el JSON de <script id="session-data">.
-  Sin script (p. ej. en una app de chat): pega ahí la sesión en JSON.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,18 +89,7 @@ button.ghost { border-color: var(--line); color: var(--muted); font-size: .95rem
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--rest); outline-offset: 2px; }
 button:active { transform: translateY(1px); }
 
-.q { display: grid; gap: 8px; }
 .t { font-weight: 600; }
-.seg { display: flex; gap: 8px; flex-wrap: wrap; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { border: 2px solid var(--line); border-radius: 12px; padding: 8px 16px; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .04em; }
-.seg input:checked + label { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.seg input:focus-visible + label { outline: 3px solid var(--rest); outline-offset: 2px; }
-input[type=range] { width: 100%; accent-color: var(--work); }
-input[type=text] { width: 100%; font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-.check { display: flex; gap: 8px; align-items: center; }
-textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
-#sumtxt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; min-height: 150px; }
 
 .plan { display: grid; gap: 14px; }
 .plan h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 1rem; margin: 6px 0 0; color: var(--muted); }
@@ -120,7 +108,6 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
 .summary td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 10px; }
 .prep { margin: 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.2rem; letter-spacing: .02em;
         background: var(--surface); border: 2px solid var(--rest); border-radius: 12px; padding: 10px 12px; text-wrap: balance; }
-.copied { color: var(--ok); text-align: center; font-weight: 600; min-height: 1.4em; margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
@@ -167,7 +154,6 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
   const LABEL = (n) => (n <= 2 ? 'muy fácil' : n <= 4 ? 'suave' : n <= 6 ? 'moderado' : n <= 8 ? 'duro' : n === 9 ? 'muy duro' : 'máximo');
   const TALK = (n) => (n <= 2 ? 'podrías ir cantando' : n <= 4 ? 'puedes charlar con frases largas' : n <= 6 ? 'puedes hablar con frases cortas' : n <= 8 ? 'solo te salen unas palabras' : 'no puedes hablar');
   const LEFT = (n) => { const l = 10 - n; return l >= 4 ? 'para con margen, sintiendo que podrías hacer 4 o más' : l >= 1 ? `para cuando sientas que podrías hacer ${l} más` : 'hasta que no salga ni una más'; };
-  const FEEL = ['', 'como pasear', 'como pasear', 'suave: podría seguir mucho rato', 'suave: podría seguir mucho rato', 'costó, pero sobraba', 'costó, pero sobraba', 'duro: al final iba justo', 'duro: al final iba justo', 'muy duro: casi no podía más', 'lo máximo que podía'];
   const effortTxt = (n, strength) => { n = Math.round(num(n)); return n ? `Esfuerzo ${n} de 10 (${LABEL(n)}): ${strength ? LEFT(n) : TALK(n)}.` : ''; };
   const UNIT = (id) => (/_bpm$/.test(id) ? 'pulsaciones por minuto' : /_m$/.test(id) ? 'metros' : /_w$/.test(id) ? 'vatios' : /_s$/.test(id) ? 'segundos' : /_kg$/.test(id) ? 'kg' : /_cm$/.test(id) ? 'cm' : 'repeticiones');
 
@@ -216,7 +202,7 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
 
   // ---------- Estado (si el navegador no deja guardarlo, funciona igual) ----------
   const KEY = `entrenamiento:${D.date || ''}:${D.title || ''}`;
-  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, prepSaid: -1, log: {}, tests: {}, sound: true, finishedAt: 0, fb: {} });
+  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, prepSaid: -1, early: false, log: {}, tests: {}, sound: true, finishedAt: 0 });
   let st = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* sin almacenamiento */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* sin almacenamiento */ } };
@@ -485,86 +471,26 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
     $('done').onclick = () => { st.swStart = 0; st.endAt = 0; next(); };
   }
 
+  // Resumen para leer en voz alta cuando el coach pregunte cómo fue (nada que copiar).
   function summary() {
-    const reps = {}, rows = [], values = {};
+    const reps = {}, rows = [];
     S.forEach((s, i) => { if (s.type === 'reps' && s.log && st.log[i] != null) (reps[s.name] = reps[s.name] || []).push(st.log[i]); });
     Object.keys(reps).forEach((k) => rows.push([k, reps[k].join(' · ')]));
     S.forEach((s) => {
       const v = s.type === 'test' ? st.tests[s.e.test] : null;
-      if (v !== '' && v != null && !isNaN(Number(v))) { values[s.e.test] = Number(v); rows.push([s.name, `${Number(v)} ${UNIT(s.e.test).replace('pulsaciones por minuto', 'ppm')}`]); }
+      if (v !== '' && v != null && !isNaN(Number(v))) rows.push([s.name, `${Number(v)} ${UNIT(s.e.test).replace('pulsaciones por minuto', 'ppm')}`]);
     });
-    const secs = ((st.finishedAt || Date.now()) - st.startedAt) / 1000;
-    rows.push(['Duración', fmtUp(secs)]);
-    const q = (v) => JSON.stringify(String(v)), f = st.fb;
-    let y = `# sesión ${D.date || ''} · ${D.title || ''}\nfeedback:\n  done: ${f.done || 'completa'}\n  effort: ${f.effort || 5}\n  minutes: ${Math.round(secs / 60)}\n`;
-    y += f.pain ? `  pain:\n    where: ${q((f.painWhere || '').trim() || 'sin indicar')}\n    score: ${f.painScore ?? 2}\n    worse_during: ${!!f.painWorse}\n` : '  pain: null\n';
-    const names = Object.keys(reps);
-    if (names.length) { y += '  exercises:\n'; names.forEach((k) => { y += `    - name: ${q(k)}\n      reps: [${reps[k].join(', ')}]\n`; }); }
-    if ((f.notes || '').trim()) y += `  notes: ${q(f.notes.trim())}\n`;
-    if (Object.keys(values).length) y += `test_results: ${JSON.stringify({ date: D.date, values })}\n`;
-    return { rows, y };
+    rows.push(['Duración', fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000)]);
+    return rows;
   }
 
   function renderDone() {
     card.classList.add('done');
-    const f = st.fb;
-    f.done = f.done || 'completa';
-    f.effort = f.effort || Math.round(num(D.effort)) || 5;
-    const opts = [['completa', 'Sí'], ['parcial', 'A medias'], ['no', 'No']];
     card.innerHTML =
-      `<div class="tag">Terminado</div><h2 class="name">¡Sesión hecha!</h2>` +
-      `<table class="summary"><tbody>${summary().rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` +
-      `<p class="note">Cuatro preguntas rápidas para ajustar la próxima sesión:</p>` +
-      `<div class="q"><span class="t">¿La hiciste entera?</span><div class="seg">` +
-        opts.map(([v, l]) => `<input type="radio" name="fdone" id="fd-${v}" value="${v}"${f.done === v ? ' checked' : ''}><label for="fd-${v}">${l}</label>`).join('') + `</div></div>` +
-      `<div class="q"><label class="t" for="fe">¿Cuánto te costó? <span id="fev"></span></label>` +
-        `<input type="range" id="fe" min="1" max="10" step="1" value="${f.effort}"><p class="lbl">1 = como pasear · 10 = lo máximo que podías</p></div>` +
-      `<div class="q"><span class="t">¿Te dolió algo?</span><div class="seg">` +
-        `<input type="radio" name="fpain" id="fp-no" value="no"${f.pain ? '' : ' checked'}><label for="fp-no">No</label>` +
-        `<input type="radio" name="fpain" id="fp-si" value="si"${f.pain ? ' checked' : ''}><label for="fp-si">Sí</label></div>` +
-        `<div class="q" id="painBox"${f.pain ? '' : ' hidden'}>` +
-          `<input type="text" id="fpw" placeholder="¿Dónde? Por ejemplo: hombro derecho" value="${esc(f.painWhere || '')}">` +
-          `<label class="lbl" for="fps">¿Cuánto? De 0 (nada) a 10 (muchísimo): <b id="fpsv">${f.painScore ?? 2}</b></label>` +
-          `<input type="range" id="fps" min="0" max="10" step="1" value="${f.painScore ?? 2}">` +
-          `<label class="check"><input type="checkbox" id="fpx"${f.painWorse ? ' checked' : ''}> Fue a más mientras entrenaba</label></div></div>` +
-      `<div class="q"><label class="t" for="fn">¿Algo más? Cómo dormiste, cómo te sentiste, qué fue fácil o difícil…</label>` +
-        `<textarea id="fn" placeholder="Escribe o dicta…">${esc(f.notes || '')}</textarea>` +
-        `<div class="row"><button type="button" class="ghost" id="mic">🎤 Dictar</button></div><p class="lbl" id="micHint"></p></div>` +
-      `<p class="note">Copia el resumen y pégalo en el chat con <b>/feedback</b>: lo apunto y ajusto la próxima sesión.</p>` +
-      `<textarea id="sumtxt" readonly aria-label="Resumen para el coach"></textarea>` +
-      `<div class="row"><button class="primary" id="copy" type="button">Copiar resumen</button><button id="again" type="button">Repetir</button></div>` +
-      `<p class="copied" id="copied"></p>`;
-    const upd = () => {
-      f.done = card.querySelector('input[name=fdone]:checked').value;
-      f.effort = +$('fe').value; $('fev').textContent = `${f.effort} de 10 · ${FEEL[f.effort]}`;
-      f.pain = $('fp-si').checked; $('painBox').hidden = !f.pain;
-      f.painWhere = $('fpw').value; f.painScore = +$('fps').value; $('fpsv').textContent = f.painScore; f.painWorse = $('fpx').checked;
-      f.notes = $('fn').value;
-      $('sumtxt').value = summary().y; save();
-    };
-    card.querySelectorAll('input, #fn').forEach((el) => { el.addEventListener('input', upd); el.addEventListener('change', upd); });
-    upd();
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { $('mic').hidden = true; $('micHint').textContent = 'Para dictar, usa el micrófono del teclado.'; }
-    else {
-      let rec = null;
-      $('mic').onclick = () => {
-        if (rec) { rec.stop(); return; }
-        rec = new SR(); rec.lang = D.lang || 'es-ES'; rec.continuous = true; rec.interimResults = false;
-        rec.onresult = (ev) => {
-          for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) $('fn').value = `${$('fn').value.trim()} ${ev.results[i][0].transcript.trim()}`.trim();
-          upd();
-        };
-        rec.onerror = (ev) => { $('micHint').textContent = `No se pudo dictar (${ev.error}). Usa el micrófono del teclado.`; };
-        rec.onend = () => { rec = null; $('mic').textContent = '🎤 Dictar'; };
-        rec.start(); $('mic').textContent = '⏹ Parar';
-      };
-    }
-    $('copy').onclick = () => {
-      const t = $('sumtxt');
-      const manual = () => { t.select(); $('copied').textContent = 'Selecciona el texto y cópialo a mano'; };
-      try { navigator.clipboard.writeText(t.value).then(() => { $('copied').textContent = 'Copiado'; }, manual); } catch (e) { manual(); }
-    };
+      `<div class="tag">${st.early ? 'Terminada antes de tiempo' : 'Terminado'}</div><h2 class="name">¡Sesión hecha!</h2>` +
+      `<table class="summary"><tbody>${summary().map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` +
+      `<p class="note">Hoy, más tarde, el coach te preguntará cómo te ha ido. Contéstale en esa conversación, escribiendo o por voz: si la hiciste entera, cuánto te costó del 1 al 10, si te dolió algo y ${D.type === 'test' ? 'tus resultados' : 'estas repeticiones'}.</p>` +
+      `<div class="row"><button id="again" type="button">Repetir</button></div>`;
     $('again').onclick = () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); };
   }
 
@@ -621,7 +547,7 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
       armed = false; btn.textContent = label; fn();
     };
   };
-  confirmBtn($('btnEnd'), 'Acabar', '¿Acabar? Pulsa', () => { st.fb.done = 'parcial'; finish(); });
+  confirmBtn($('btnEnd'), 'Acabar', '¿Acabar? Pulsa', () => { st.early = true; finish(); });
   confirmBtn($('btnReset'), 'Reiniciar', '¿Seguro? Pulsa', () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); });
 
   render();

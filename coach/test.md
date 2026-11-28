@@ -1,6 +1,15 @@
 # Tests
 
-Fijan el nivel inicial y miden el progreso cada 6–8 semanas, al final de cada bloque. Todos los resultados se guardan en `tests.json`, uno detrás de otro, para ver la evolución.
+Fijan el nivel inicial y miden el progreso cada 8 semanas (unos 2 meses), al final de cada bloque. Todos los resultados se guardan en `tests.json`, uno detrás de otro, para ver la evolución.
+
+## 0. Modo rutina (`rutina test`, cada semana)
+
+- Actúa solo si `tests.json` no tiene resultados o si `next_due` cae en los próximos 7 días. Si no, termina sin mensaje.
+- Si ya hay una sesión de test preparada para los próximos días, no hagas nada.
+- Elige el día: el primer día disponible a partir de mañana y de `next_due`.
+- Si no hay batería, elígela (paso 1). Escribe la sesión de test de ese día (paso 3), valídala y genera la guía.
+- Avisa en 2–3 líneas: qué día es el test, que llegue descansado y qué necesita tener a mano.
+- Los resultados llegan ese día con la rutina de feedback, que los añade a `tests.json`.
 
 ## 1. Elige la batería
 
@@ -85,7 +94,7 @@ Notas: peso máximo ≈ peso × (1 + repeticiones / 30). Guarda el resultado cal
 
 - Sustituye a una sesión. Que llegue descansado: nada duro en las 48 h previas.
 - Orden: calentamiento de 10 min → fuerza (3 min de descanso entre tests) → resistencia al final, o en otro día.
-- Planifícalo con `/plan` como una sesión `type: test`. Cada test es un ejercicio con `test: <id>`, sus pasos en `how` y, si hace falta, `seconds`/`minutes` (cuenta atrás que inicia el atleta) o `stopwatch: true` (cronómetro). La guía HTML le pide el resultado de cada uno y lo añade al resumen final como `test_results`.
+- Es una sesión `type: test`. Cada test es un ejercicio con `test: <id>`, sus pasos en `how` y, si hace falta, `seconds`/`minutes` (cuenta atrás que inicia el atleta) o `stopwatch: true` (cronómetro). La guía le pide el resultado de cada uno y se lo enseña al final, para que te lo diga en el feedback.
 - Antes de empezar, explícale la escala de esfuerzo con palabras (`coach/metodo.md`).
 
 ## 4. Guarda y enseña el progreso
@@ -96,7 +105,7 @@ Notas: peso máximo ≈ peso × (1 + repeticiones / 30). Guarda el resultado cal
    - **principiante**: no trota 10 min seguidos, hace menos de 10 flexiones con rodillas o nunca ha entrenado con constancia;
    - **intermedio**: trota 20–30 min seguidos, hace 10–25 flexiones en el suelo, entrena con regularidad;
    - **avanzado**: entrena con un plan desde hace más de 2 años y supera claramente lo anterior.
-4. Pon `next_due` al final del bloque (6–8 semanas).
+4. Pon `next_due` 8 semanas después del test (unos 2 meses).
 5. Cuéntale en 3 líneas cómo va y qué cambia en el plan.
 
 ## Formato de `tests.json`

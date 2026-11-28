@@ -1,6 +1,6 @@
 # Plan: la sesión de mañana
 
-Se ejecuta a diario, a mano o con una tarea programada. Resultado: `sessions/AAAA-MM-DD.yaml` validado y su guía HTML paso a paso.
+Se ejecuta a diario con la rutina `rutina plan` (`coach/rutinas.md`) o a mano con `/plan`. Resultado: `sessions/AAAA-MM-DD.yaml` validado y su guía HTML paso a paso.
 
 ## 1. Lee
 
@@ -15,13 +15,17 @@ Se ejecuta a diario, a mano o con una tarea programada. Resultado: `sessions/AAA
 
 ## 3. Elige el día
 
-Por defecto, mañana. Si mañana no es un día disponible (`goals.availability.days`), dilo y planifica el próximo que lo sea. Si piden un día concreto, ese.
+Por defecto, mañana. Si piden un día concreto, ese.
+
+- Si mañana no es un día disponible (`goals.availability.days`): en modo rutina, termina sin hacer nada; a mano, dilo y planifica el próximo día disponible.
+- Si la sesión de ese día ya existe (por ejemplo, el test que preparó la rutina de test), no la rehagas: valídala, genera la guía y avisa.
+- Si en los 2 días siguientes hay un test, la sesión es suave.
 
 ## 4. Bloque (`plan.yaml`)
 
 Si está vacío o ha terminado, crea uno nuevo:
 
-- 6–8 semanas, con una semana suave cada 3–4 (`deload_weeks`) y test en la última.
+- 8 semanas (unos 2 meses), con semana suave en la 4 (`deload_weeks: [4]`) y test al final, que coincide con `next_due`.
 - `goal` medible, derivado del objetivo principal y del nivel.
 - `week`: reparte los días disponibles. El objetivo principal se lleva al menos la mitad de las sesiones; los secundarios, el resto. Nada de dos sesiones duras seguidas.
 - `progression`: reglas concretas de cuánto y cuándo se sube.
@@ -66,5 +70,5 @@ Si no puedes ejecutar código, repasa a mano:
 ## 7. Entrega
 
 - `python3 scripts/coach.py render AAAA-MM-DD` genera `sessions/AAAA-MM-DD.html`, una guía que lleva al atleta paso a paso. Si tienes herramienta de artefactos, publícala y da el enlace.
-- En una app de chat sin archivos: crea un artefacto o canvas con `templates/session.html`, sustituyendo el JSON de `<script id="session-data">` por la sesión, y da también el YAML para guardarlo.
-- Mensaje final en 3 líneas: qué toca, cuánto dura y lo más importante del día. Recuérdale que al terminar copie el resumen y lo pegue con `/feedback`.
+- Mensaje final en 3 líneas: qué toca, cuánto dura y lo más importante del día. Recuérdale que más tarde le preguntarás cómo fue (rutina de feedback) y que contestará en esa conversación.
+- Si hay remoto: commit y push a `main`.

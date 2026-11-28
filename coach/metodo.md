@@ -67,7 +67,7 @@ Minutos de la primera semana ≤ los actuales + 20 % (si hoy son 0: 60–90 min 
 
 ## 4. Progresión
 
-- Bloques de 6–8 semanas: 2–3 semanas subiendo y 1 semana suave (−30–40 % de series y minutos, mismo esfuerzo). El bloque termina con test.
+- Bloques de 8 semanas (unos 2 meses): 3 semanas subiendo y 1 semana suave (−30–40 % de series y minutos, mismo esfuerzo), dos veces. El bloque termina con test.
 - Carga de una sesión = esfuerzo × minutos. Carga semanal = suma de las sesiones.
 - Sube la carga semanal un 5–10 % por semana. Alerta: últimos 7 días > 1,3 × la media semanal de las 3 semanas anteriores.
 - Una cosa cada vez: no subas cantidad y dureza la misma semana.
