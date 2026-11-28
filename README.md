@@ -114,6 +114,7 @@ Cada noche, la rutina de plan prepara la sesión de mañana y comprueba que cabe
 
 - Pulsa **Empezar** y la guía te lleva ejercicio a ejercicio.
 - Cada ejercicio trae **Cómo se hace** paso a paso, una versión más fácil por si no te sale y un enlace a vídeos.
+- **Ver el movimiento y los músculos**: un monigote animado te enseña la técnica (por ejemplo, «Brazos estirados» → «Barbilla por encima de la barra») y colorea los músculos que trabajan. Durante el descanso te enseña el siguiente ejercicio. Si tu móvil tiene activado «reducir movimiento», verás las posiciones quietas.
 - El esfuerzo se explica con palabras: "para cuando sientas que podrías hacer 2 más".
 - Pulsa **Hecho** al terminar cada serie y apunta cuántas repeticiones hiciste con **−** y **+**.
 - Los descansos cuentan solos. 10 segundos antes de que acaben te avisa **en voz** de lo que viene, por ejemplo: «Prepárate para la siguiente serie: Dominadas, de 3 a 5 repeticiones». Al final suena un pitido en 3-2-1 y vibra. Puedes sumar o quitar 15 segundos, pausar o saltarlos.
@@ -159,7 +160,7 @@ Plancha (s)                    70          95  +25 (+36 %) ✓
 
 ## Preguntas frecuentes
 
-**No conozco los ejercicios.** No hace falta: cada uno trae los pasos para hacerlo, el error típico, una versión más fácil y un enlace a vídeos.
+**No conozco los ejercicios.** No hace falta: cada uno trae los pasos para hacerlo, un monigote que te enseña el movimiento y los músculos que trabajan, el error típico, una versión más fácil y un enlace a vídeos.
 
 **Me duele algo.** Si es leve (hasta 3 de 10) y no va a más, puedes seguir. Si va a más o es fuerte, para, usa la versión más fácil y cuéntalo en el feedback. Si es dolor en el pecho, mareo o falta de aire, para y ve al médico.
 
@@ -191,13 +192,13 @@ tests.json           tests elegidos, nivel e historial de resultados
 plan.yaml            bloque actual (8 semanas) y semana tipo
 sessions/            una sesión por día: plan + feedback (.yaml) y guía (.html)
 coach/               método y flujos: alta, test, plan, feedback y rutinas
-templates/           formato de la sesión y guía HTML
+templates/           formato de la sesión, guía HTML y monigotes (figures.json)
 scripts/coach.py     comprobar sesiones, crear la guía y ver el progreso
 examples/alex/       atleta de ejemplo
 .claude/skills/      comandos /alta /test /plan /feedback /rutinas
 ```
 
-`scripts/coach.py check` comprueba antes de entregar una sesión: perfil completo y cribado de salud, día y duración, lugar y material, ejercicios a evitar, que cada ejercicio tenga sus pasos y cuánto hacer, palabras técnicas sin explicar, subidas de peso de más del 10 % y carga semanal. Si hay errores, `render` no crea la guía.
+`scripts/coach.py check` comprueba antes de entregar una sesión: perfil completo y cribado de salud, día y duración, lugar y material, ejercicios a evitar, que cada ejercicio tenga sus pasos, cuánto hacer y su monigote, palabras técnicas sin explicar, subidas de peso de más del 10 % y carga semanal. Si hay errores, `render` no crea la guía.
 
 ## Aviso
 

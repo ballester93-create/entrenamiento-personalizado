@@ -15,18 +15,21 @@ blocks:
     rest_after_s: 45
     exercises:
       - name: Trote suave
+        figure: run
         equipment: zapatillas de correr
         seconds: 60
         effort: 3
         how:
           - Trota alrededor del parque a un ritmo en el que podrías charlar.
       - name: Círculos de brazos y hombros
+        figure: arm_circles
         seconds: 45
         how:
           - De pie, con los brazos estirados a los lados.
           - Haz círculos amplios hacia delante y luego hacia atrás.
           - Termina abriendo y cerrando los brazos delante del pecho.
       - name: Bajar los hombros colgado
+        figure: scap_pull
         equipment: barra de dominadas
         reps: 8
         how:
@@ -35,18 +38,21 @@ blocks:
           - Aguanta un segundo y suelta.
         notes: Es un movimiento pequeño; los codos no se doblan.
       - name: Colgado relajado
+        figure: hang
         equipment: barra de dominadas
         seconds: 20
         how:
           - Cuélgate con los brazos estirados y deja los hombros sueltos.
           - Respira tranquilo.
       - name: Flexiones fáciles
+        figure: pushup
         reps: 8
         how:
           - Manos en el suelo, algo más abiertas que los hombros; cuerpo recto de la cabeza a los pies.
           - Baja despacio hasta casi tocar el suelo con el pecho y sube.
         alt: Flexiones con las rodillas apoyadas
       - name: Dominadas de prueba
+        figure: pullup
         equipment: barra de dominadas
         reps: 2-3
         how:
@@ -63,6 +69,8 @@ blocks:
     rest_after_s: 60
     exercises:
       - name: Dominadas
+        figure: pullup
+        muscles: [espalda, biceps, antebrazos]
         equipment: barra de dominadas
         reps: 3-5
         effort: 8
@@ -73,6 +81,8 @@ blocks:
         notes: Si haces menos de 3, completa con bajadas lentas de 5 segundos (sube de un salto).
         alt: Bajadas lentas de 5 segundos
       - name: Fondos en paralelas
+        figure: dip
+        muscles: [triceps, pecho, hombros]
         equipment: paralelas
         reps: 6-8
         effort: 8
@@ -89,6 +99,8 @@ blocks:
     rest_note: Agua y a por la siguiente ronda.
     exercises:
       - name: Flexiones con los pies en el banco
+        figure: pushup_feet_up
+        muscles: [pecho, triceps, hombros]
         equipment: banco
         reps: 10-12
         effort: 7
@@ -98,6 +110,8 @@ blocks:
           - Baja en 2 segundos hasta casi tocar el suelo con el pecho y sube.
         alt: Flexiones normales en el suelo
       - name: Rodillas al pecho colgado
+        figure: knee_raise_hang
+        muscles: [abdomen, antebrazos]
         equipment: barra de dominadas
         reps: 8-10
         effort: 7
@@ -111,6 +125,7 @@ blocks:
     why: Es un extra para soltar las piernas; no se aprieta.
     exercises:
       - name: Vuelta corriendo a casa
+        figure: run
         equipment: zapatillas de correr
         minutes: 5-10
         effort: 4

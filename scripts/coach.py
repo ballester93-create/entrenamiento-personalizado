@@ -5,6 +5,7 @@
   python3 scripts/coach.py check 2026-11-29      # + una sesión (fecha o ruta .yaml)
   python3 scripts/coach.py render 2026-11-29     # valida y genera sessions/2026-11-29.html
   python3 scripts/coach.py progress              # evolución de los resultados de tests.json
+  python3 scripts/coach.py figures               # monigotes y músculos disponibles para las sesiones
 
   --root DIR   carpeta del atleta (por defecto, la raíz del repo; p. ej. examples/alex)
   --force      genera el HTML aunque haya errores
@@ -28,6 +29,7 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATE = REPO / "templates" / "session.html"
+FIGURES = REPO / "templates" / "figures.json"
 DAYS_ES = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
 DAYS_EN = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 BODYWEIGHT = {"", "none", "ninguno", "nada", "peso corporal", "bodyweight"}
@@ -147,6 +149,21 @@ def history(folder: Path, before: dt.date):
         if d and d < before:
             out.append((d, data))
     return sorted(out, key=lambda x: x[0])
+
+
+def figures() -> dict:
+    data = json.loads(FIGURES.read_text(encoding="utf-8")) if FIGURES.exists() else {}
+    return {"figures": data.get("figures") or {}, "muscles": data.get("muscles") or {}}
+
+
+def figure_for(ex: dict, cat: dict) -> str | None:
+    """El monigote de la sesión (figure) o el primero cuyas palabras clave encajan con el nombre."""
+    if ex.get("figure") is False:
+        return None
+    if ex.get("figure") in cat["figures"]:
+        return ex["figure"]
+    name = norm(ex.get("name"))
+    return next((k for k, f in cat["figures"].items() if any(re.search(r, name) for r in f.get("keywords") or [])), None)
 
 
 def describe(test_id: str):
@@ -281,6 +298,7 @@ def check_session(path: Path, p: dict, rep: Report) -> dict:
     avoid = [norm(a) for a in get(p["athlete"], "health.avoid") or [] if a]
     beginner = norm(get(p["athlete"], "experience.level")) == "nunca"
     battery = p["tests"].get("battery") or []
+    cat = figures()
     has_test = False
     for ex in exercises(s):
         name = ex.get("name") or "?"
@@ -292,6 +310,14 @@ def check_session(path: Path, p: dict, rep: Report) -> dict:
                 rep.errors.append(f"'{name}': el paso {n} de how no es texto (si lleva ': ', ponlo entre comillas)")
         if all(empty(ex.get(k)) for k in ("reps", "seconds", "minutes", "test")):
             rep.errors.append(f"'{name}': falta cuánto hacer (reps, seconds, minutes o test)")
+        fig = ex.get("figure")
+        if fig not in (None, False) and fig not in cat["figures"]:
+            rep.errors.append(f"'{name}': figure '{fig}' no existe → python3 scripts/coach.py figures")
+        bad = [m for m in as_list(ex.get("muscles")) if m not in cat["muscles"]]
+        if bad:
+            rep.errors.append(f"'{name}': músculos desconocidos {bad} → python3 scripts/coach.py figures")
+        if fig is None and not ex.get("test") and not figure_for(ex, cat):
+            rep.warnings.append(f"'{name}': sin monigote → añade figure (python3 scripts/coach.py figures)")
         if ex.get("test"):
             has_test = True
             if battery and ex["test"] not in battery:
@@ -397,6 +423,9 @@ def render(path: Path, s: dict) -> Path:
                       lambda m: m.group(1) + data + m.group(2), html, count=1, flags=re.S)
     if n != 1:
         sys.exit(f"{TEMPLATE} no tiene <script id=\"session-data\">")
+    figs = json.dumps(json.loads(FIGURES.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = re.sub(r'(<script id="figures-data" type="application/json">).*?(</script>)',
+                  lambda m: m.group(1) + figs + m.group(2), html, count=1, flags=re.S)
     out = path.with_suffix(".html")
     out.write_text(html, encoding="utf-8")
     return out
@@ -404,13 +433,20 @@ def render(path: Path, s: dict) -> Path:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["check", "render", "progress"])
+    ap.add_argument("command", choices=["check", "render", "progress", "figures"])
     ap.add_argument("session", nargs="?", help="fecha AAAA-MM-DD o ruta a la sesión .yaml")
     ap.add_argument("--root", type=Path, default=REPO, help="carpeta del atleta")
     ap.add_argument("--force", action="store_true", help="genera el HTML aunque haya errores")
     args = ap.parse_args()
     root = args.root.resolve()
 
+    if args.command == "figures":
+        cat = figures()
+        print("figure                 movimiento                              músculos por defecto")
+        for k, f in cat["figures"].items():
+            print(f"{k:<22} {f.get('name', ''):<39} {', '.join(f.get('muscles') or [])}")
+        print("\nmuscles: " + ", ".join(f"{k} ({m['name']})" for k, m in cat["muscles"].items()))
+        return
     if args.command == "progress":
         tests = load_json(root / "tests.json")
         if "_error" in tests:

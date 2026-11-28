@@ -46,7 +46,7 @@ Pasa el bloque anterior a `history` con su resultado y explícale el nuevo en 3�
    | Sesión saltada | Sigue donde se quedó; no dobles |
    | Notas (sueño, estrés, viaje, ánimo) | Ajusta cantidad y lugar |
 
-3. Escribe cada ejercicio para alguien que nunca lo ha hecho (`coach/metodo.md` → "Cómo hablar al atleta"): nombre sencillo, 2–4 pasos en `how`, error típico en `notes` y versión más fácil en `alt`.
+3. Escribe cada ejercicio para alguien que nunca lo ha hecho (`coach/metodo.md` → "Cómo hablar al atleta"): nombre sencillo, 2–4 pasos en `how`, error típico en `notes`, versión más fácil en `alt` y su monigote: `figure` (el movimiento más parecido de `python3 scripts/coach.py figures`) y `muscles` (los que trabajan).
 4. Aplica el resto de `coach/metodo.md`: calentamiento, cargas concretas, descansos y todo dentro del tiempo disponible.
 5. Escribe `why` en 1–2 frases para el atleta: qué toca y por qué, citando su último feedback. Cada bloque puede llevar su propio `why`.
 6. Guárdala en `sessions/AAAA-MM-DD.yaml` con el formato de `templates/session.yaml`.
@@ -61,7 +61,7 @@ Si no puedes ejecutar código, repasa a mano:
 - [ ] Día disponible y duración ≤ minutos por sesión.
 - [ ] El lugar está en `material.yaml` y todo el material existe allí.
 - [ ] Nada de `health.avoid`, ni que cargue una lesión activa.
-- [ ] Cada ejercicio tiene pasos (`how`), cuánto hacer (`reps`, `seconds`, `minutes` o `test`) y versión más fácil si es exigente.
+- [ ] Cada ejercicio tiene pasos (`how`), cuánto hacer (`reps`, `seconds`, `minutes` o `test`), versión más fácil si es exigente y monigote (`figure`, `muscles`).
 - [ ] Sin siglas ni jerga, o explicadas entre paréntesis.
 - [ ] Hay calentamiento; el esfuerzo encaja con el nivel, la semana y si es semana suave.
 - [ ] Pesos ≤ +10 % sobre la última vez (o el siguiente disponible).

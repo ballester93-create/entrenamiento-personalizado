@@ -108,6 +108,23 @@ button:active { transform: translateY(1px); }
 .summary td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 10px; }
 .prep { margin: 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.2rem; letter-spacing: .02em;
         background: var(--surface); border: 2px solid var(--rest); border-radius: 12px; padding: 10px 12px; text-wrap: balance; }
+details.fig { border-top: 1px dashed var(--line); padding-top: 10px; }
+details.fig summary { cursor: pointer; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+.figbox { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.figbox figure { margin: 0; flex: 1 1 140px; max-width: 340px; text-align: center; }
+.figbox svg { width: 100%; height: auto; max-height: 240px; display: block; margin: 0 auto; }
+.figbox figcaption { color: var(--muted); font-size: .85rem; }
+.fig-svg .bone { stroke: var(--ink); stroke-linecap: round; fill: none; }
+.fig-svg .head { fill: var(--ink); }
+.fig-svg .far { opacity: .4; }
+.fig-svg .mus { stroke: var(--work); stroke-linecap: round; opacity: .85; fill: none; }
+.fig-svg .prop { stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+.fig-svg .floor { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .6; }
+.fig-svg .db { stroke: var(--muted); fill: var(--muted); stroke-linecap: round; }
+.figlabel { text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.1rem; margin: 2px 0 0; min-height: 1.4em; }
+.mchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.mchip { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.mchip::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--work); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
@@ -134,6 +151,7 @@ button:active { transform: translateY(1px); }
   <div class="plan" id="plan"></div>
 </div>
 
+<script id="figures-data" type="application/json">{}</script>
 <script id="session-data" type="application/json">{"date":"2026-01-10","title":"Ejemplo","place":"casa","duration_min":10,"effort":5,"why":"Plantilla de ejemplo. Genera la tuya con: python3 scripts/coach.py render AAAA-MM-DD","blocks":[{"name":"Calentamiento","exercises":[{"name":"Andar a paso vivo","seconds":60,"effort":3,"how":["Camina rápido moviendo los brazos."]}]},{"name":"Fuerza","rounds":2,"rest_s":30,"exercises":[{"name":"Sentarte y levantarte de una silla","reps":"8-10","effort":6,"how":["Siéntate en el borde de una silla con los pies apoyados.","Levántate del todo empujando el suelo con los talones.","Vuelve a sentarte despacio."]}]}]}</script>
 <script>
 (function () {
@@ -202,7 +220,7 @@ button:active { transform: translateY(1px); }
 
   // ---------- Estado (si el navegador no deja guardarlo, funciona igual) ----------
   const KEY = `entrenamiento:${D.date || ''}:${D.title || ''}`;
-  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, prepSaid: -1, early: false, log: {}, tests: {}, sound: true, finishedAt: 0 });
+  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, prepSaid: -1, early: false, figOpen: false, log: {}, tests: {}, sound: true, finishedAt: 0 });
   let st = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* sin almacenamiento */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* sin almacenamiento */ } };
@@ -273,7 +291,7 @@ button:active { transform: translateY(1px); }
     } else finish();
   }
   function finish() { st.finishedAt = Date.now(); st.endAt = 0; save(); try { if (lock) lock.release(); } catch (e) { /* nada */ } render(); }
-  function start() { audioOn(); beep(660, 0.15); wake(); const snd = st.sound; st = fresh(); st.sound = snd; st.startedAt = Date.now(); enter(0); }
+  function start() { audioOn(); beep(660, 0.15); wake(); const snd = st.sound, fo = st.figOpen; st = fresh(); st.sound = snd; st.figOpen = fo; st.startedAt = Date.now(); enter(0); }
 
   function tick() {
     const s = S[st.i], big = $('big');
@@ -297,6 +315,224 @@ button:active { transform: translateY(1px); }
     const c = $('clock');
     if (!st.startedAt) c.textContent = estTxt;
     else c.textContent = (st.finishedAt ? 'Total ' : 'Llevas ') + fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000);
+  }
+
+
+  // ---------- Monigote: técnica y músculos (datos en templates/figures.json) ----------
+  /* MONIGOTE-INICIO */
+  const Monigote = (() => {
+    const L = { torso: 50, neck: 7, head: 9, uarm: 27, farm: 25, thigh: 38, shin: 36, foot: 12 };
+    const ANG = ['torso', 'neck', 'uarm', 'farm', 'uarm2', 'farm2', 'thigh', 'shin', 'foot', 'thigh2', 'shin2', 'foot2'];
+    const LIMBS = {   // punta: [desde, ángulo 1, ángulo 2, largo 1, largo 2, tipo]
+      wrist: ['shoulder', 'uarm', 'farm', L.uarm, L.farm, 'Arm'], wrist2: ['shoulder', 'uarm2', 'farm2', L.uarm, L.farm, 'Arm'],
+      ankle: ['hip', 'thigh', 'shin', L.thigh, L.shin, 'Leg'], ankle2: ['hip', 'thigh2', 'shin2', L.thigh, L.shin, 'Leg'],
+    };
+    const SEG = { torso: ['hip', 'base'], uarm: ['shoulder', 'elbow'], farm: ['elbow', 'wrist'], thigh: ['hip', 'knee'], shin: ['knee', 'ankle'] };
+    const HINT = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
+    const RAD = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';
+    const dir = (a) => [Math.sin(a * RAD), -Math.cos(a * RAD)];
+    const add = (p, d, l) => [p[0] + d[0] * l, p[1] + d[1] * l];
+    const angOf = (p, q) => Math.atan2(q[0] - p[0], p[1] - q[1]) / RAD;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const lerpA = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+    const plain = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    // Dos huesos que llegan a un punto (mano en la barra, pie en el pedal); "hint" dice hacia dónde se dobla la articulación.
+    function ik(p, t, l1, l2, hint) {
+      const dx = t[0] - p[0], dy = t[1] - p[1];
+      const d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(l1 + l2 - 0.01, Math.hypot(dx, dy)));
+      const base = Math.atan2(dx, -dy) / RAD, off = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)) / RAD;
+      const end = add(p, dir(base), d), h = HINT[hint] || HINT.right;
+      let best = null;
+      for (const sg of [1, -1]) {
+        const a1 = base + sg * off, j = add(p, dir(a1), l1);
+        const score = (j[0] - (p[0] + end[0]) / 2) * h[0] + (j[1] - (p[1] + end[1]) / 2) * h[1];
+        if (!best || score > best.score) best = { score, a: [a1, angOf(j, end)] };
+      }
+      return best.a;
+    }
+    function hipOf(root, s) {
+      if (root === 'ankle') return add(add(s.at, dir(s.shin), -L.shin), dir(s.thigh), -L.thigh);
+      if (root === 'toe') return add(add(add(s.at, dir(s.foot), -L.foot), dir(s.shin), -L.shin), dir(s.thigh), -L.thigh);
+      if (root === 'knee') return add(s.at, dir(s.thigh), -L.thigh);
+      if (root === 'shoulder') return add(s.at, dir(s.torso), -(L.torso + s.shrug));
+      return s.at;
+    }
+    function joints(root, s) {
+      const J = { hip: hipOf(root, s) };
+      J.base = add(J.hip, dir(s.torso), L.torso);
+      J.shoulder = add(J.hip, dir(s.torso), L.torso + s.shrug);   // shrug > 0: hombros hacia las orejas
+      J.neck = add(J.base, dir(s.neck), L.neck);
+      J.head = add(J.base, dir(s.neck), L.neck + L.head);
+      for (const k of ['', '2']) {
+        J['elbow' + k] = add(J.shoulder, dir(s['uarm' + k]), L.uarm); J['wrist' + k] = add(J['elbow' + k], dir(s['farm' + k]), L.farm);
+        J['knee' + k] = add(J.hip, dir(s['thigh' + k]), L.thigh); J['ankle' + k] = add(J['knee' + k], dir(s['shin' + k]), L.shin);
+        J['toe' + k] = add(J['ankle' + k], dir(s['foot' + k]), L.foot);
+      }
+      return J;
+    }
+    function resolve(fig, f) {
+      const s = Object.assign({ torso: 0, shrug: 0, uarm: 180, farm: 180, thigh: 180, shin: 180, foot: 95 }, f);
+      if (f.neck == null) s.neck = s.torso;
+      for (const k of ['uarm', 'farm', 'thigh', 'shin', 'foot']) if (f[k + '2'] == null) s[k + '2'] = s[k];
+      s.at = f.at || [0, 0]; s.T = {};
+      const J = joints(fig.root, s);
+      for (const [tip, [from, a1, a2, l1, l2, kind]] of Object.entries(LIMBS)) {
+        let t = f[tip + 'T'];
+        const near = tip.replace('2', '');
+        if (!t && tip !== near && f[near + 'T'] && f[a1] == null) t = f[near + 'T'];   // el brazo o la pierna del fondo copia al de delante
+        if (!t) continue;
+        const hint = f['bend' + kind] || fig['bend' + kind] || (kind === 'Arm' ? 'left' : 'right');
+        [s[a1], s[a2]] = ik(J[from], t, l1, l2, hint);
+        s.T[tip] = { p: t, hint };
+      }
+      return s;
+    }
+    function mix(A, B, t) {
+      const s = { at: [lerp(A.at[0], B.at[0], t), lerp(A.at[1], B.at[1], t)], shrug: lerp(A.shrug, B.shrug, t), T: {} };
+      for (const k of ANG) s[k] = lerpA(A[k], B[k], t);
+      for (const k in A.T) if (B.T[k]) s.T[k] = { p: [lerp(A.T[k].p[0], B.T[k].p[0], t), lerp(A.T[k].p[1], B.T[k].p[1], t)], hint: A.T[k].hint };
+      return s;
+    }
+    function pose(fig, s0) {
+      const s = Object.assign({}, s0);
+      for (const [tip, [from, a1, a2, l1, l2]] of Object.entries(LIMBS)) {
+        if (!s.T[tip]) continue;
+        [s[a1], s[a2]] = ik(joints(fig.root, s)[from], s.T[tip].p, l1, l2, s.T[tip].hint);
+      }
+      return joints(fig.root, s);
+    }
+    function stateAt(fig, S, ms) {
+      const n = S.length;
+      if (n === 1) return { s: S[0], label: fig.frames[0].label || fig.label || '' };
+      if (fig.loop) {
+        const x = ms / ((fig.speed || 0.4) * 1000), i = Math.floor(x) % n;
+        return { s: mix(S[i], S[(i + 1) % n], x % 1), label: fig.label || '' };
+      }
+      const order = [...S.keys(), ...[...S.keys()].slice(1, -1).reverse()];
+      const HOLD = 700, MOVE = 1100, k = Math.floor(ms / (HOLD + MOVE)) % order.length, u = ((ms % (HOLD + MOVE)) - HOLD) / MOVE;
+      const a = order[k], b = order[(k + 1) % order.length];
+      if (u <= 0) return { s: S[a], label: fig.frames[a].label || '' };
+      return { s: mix(S[a], S[b], u * u * (3 - 2 * u)), label: fig.frames[u < 0.5 ? a : b].label || '' };
+    }
+    function viewBox(fig, S) {
+      const pts = [];
+      const samples = S.concat(S.map((s, i) => mix(s, S[(i + 1) % S.length], 0.5)));
+      for (const s of samples) {
+        const J = pose(fig, s);
+        for (const k in J) pts.push(J[k]);
+        pts.push([J.head[0] - L.head, J.head[1] - L.head], [J.head[0] + L.head, J.head[1] + L.head]);
+      }
+      for (const p of fig.props || []) {
+        if (p.t === 'line') pts.push(p.p.slice(0, 2), p.p.slice(2));
+        if (p.t === 'circle') pts.push([p.p[0] - p.p[2], p.p[1] - p.p[2]], [p.p[0] + p.p[2], p.p[1] + p.p[2]]);
+        if (p.t === 'band') pts.push(p.to);
+        if (p.t === 'floor') pts.push([pts[0][0], 2]);
+      }
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), pad = 10;
+      const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - x0 + pad, h = Math.max(...ys) - y0 + pad;
+      return [x0, y0, w, h].map((v) => +v.toFixed(1));
+    }
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+    const put = (e, a, b) => { e.setAttribute('x1', a[0].toFixed(1)); e.setAttribute('y1', a[1].toFixed(1)); e.setAttribute('x2', b[0].toFixed(1)); e.setAttribute('y2', b[1].toFixed(1)); };
+    function drawing(box, FIG, fig, muscles, vb) {
+      const svg = el('svg', { viewBox: vb.join(' '), class: 'fig-svg', role: 'img', 'aria-label': fig.name }, box);
+      const g = {};
+      for (const k of ['props', 'farMus', 'far', 'mus', 'body']) g[k] = el('g', { class: { props: 'prop', farMus: 'mus far', far: 'bone far', mus: 'mus', body: 'bone' }[k] }, svg);
+      const dyn = [];
+      for (const p of fig.props || []) {
+        if (p.t === 'floor') el('line', { x1: vb[0], y1: 0, x2: vb[0] + vb[2], y2: 0, class: 'floor' }, g.props);
+        if (p.t === 'line') el('line', { x1: p.p[0], y1: p.p[1], x2: p.p[2], y2: p.p[3], 'stroke-width': p.w || 2.5 }, g.props);
+        if (p.t === 'circle') el('circle', { cx: p.p[0], cy: p.p[1], r: p.p[2] }, g.props);
+        if (p.t === 'band') dyn.push({ p, e: el('line', { 'stroke-dasharray': '3 2' }, g.props) });
+        if (p.t === 'dumbbell') { const db = el('g', { class: 'db' }, svg); dyn.push({ p, e: el('line', { 'stroke-width': 3.5 }, db), c1: el('circle', { r: 4 }, db), c2: el('circle', { r: 4 }, db) }); }
+      }
+      const bones = {};
+      for (const n of ['uarm2', 'farm2', 'thigh2', 'shin2', 'foot2']) bones[n] = el('line', { 'stroke-width': 5 }, g.far);
+      for (const n of ['thigh', 'shin', 'foot', 'torso', 'neck', 'uarm', 'farm']) bones[n] = el('line', { 'stroke-width': n === 'torso' ? 7 : 5 }, g.body);
+      const head = el('circle', { r: L.head, class: 'head' }, g.body);
+      const mus = [];
+      for (const id of muscles) {
+        const m = FIG.muscles[id];
+        if (!m) continue;
+        for (const far of m.seg === 'torso' ? [false] : [true, false]) mus.push({ m, far, e: el('line', { 'stroke-width': m.side ? (m.seg === 'torso' ? 8 : 7) : 11 }, far ? g.farMus : g.mus) });
+      }
+      return function draw(J) {
+        const seg = { torso: [J.hip, J.base], neck: [J.base, J.neck] };
+        for (const k of ['', '2']) Object.assign(seg, { ['uarm' + k]: [J.shoulder, J['elbow' + k]], ['farm' + k]: [J['elbow' + k], J['wrist' + k]],
+          ['thigh' + k]: [J.hip, J['knee' + k]], ['shin' + k]: [J['knee' + k], J['ankle' + k]], ['foot' + k]: [J['ankle' + k], J['toe' + k]] });
+        for (const n in bones) put(bones[n], ...seg[n]);
+        head.setAttribute('cx', J.head[0].toFixed(1)); head.setAttribute('cy', J.head[1].toFixed(1));
+        for (const { m, far, e } of mus) {
+          const [P, Q] = seg[m.seg + (far ? '2' : '')], len = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1;
+          const d = [(Q[0] - P[0]) / len, (Q[1] - P[1]) / len], off = m.side * (m.seg === 'torso' ? 6 : 5), n = [d[1] * off, -d[0] * off];
+          put(e, [P[0] + d[0] * len * m.a + n[0], P[1] + d[1] * len * m.a + n[1]], [P[0] + d[0] * len * m.b + n[0], P[1] + d[1] * len * m.b + n[1]]);
+        }
+        for (const x of dyn) {
+          const w = J[x.p.at || 'wrist'];
+          if (x.p.t === 'band') { put(x.e, w, x.p.to); continue; }
+          const f = J[(x.p.at || 'wrist').replace('wrist', 'elbow')], len = Math.hypot(w[0] - f[0], w[1] - f[1]) || 1;
+          const n = x.p.upright ? [0, 7] : [-(w[1] - f[1]) / len * 7, (w[0] - f[0]) / len * 7], a = [w[0] - n[0], w[1] - n[1]], b = [w[0] + n[0], w[1] + n[1]];
+          put(x.e, a, b); x.c1.setAttribute('cx', a[0].toFixed(1)); x.c1.setAttribute('cy', a[1].toFixed(1)); x.c2.setAttribute('cx', b[0].toFixed(1)); x.c2.setAttribute('cy', b[1].toFixed(1));
+        }
+      };
+    }
+    // Qué monigote toca: el de la sesión (figure) o, si no hay, el primero cuyas palabras clave encajan con el nombre.
+    function find(FIG, e) {
+      if (!FIG || !FIG.figures || !e || e.figure === false) return null;
+      let id = typeof e.figure === 'string' && FIG.figures[e.figure] ? e.figure : null;
+      if (!id) { const n = plain(e.name); id = Object.keys(FIG.figures).find((k) => (FIG.figures[k].keywords || []).some((re) => new RegExp(re).test(n))) || null; }
+      if (!id) return null;
+      const fig = FIG.figures[id];
+      return { id, fig, muscles: (Array.isArray(e.muscles) ? e.muscles : fig.muscles || []).filter((m) => FIG.muscles[m]) };
+    }
+    function mount(box, FIG, id, muscles, opts) {
+      opts = opts || {};
+      const fig = FIG.figures[id], S = fig.frames.map((f) => resolve(fig, f)), vb = viewBox(fig, S);
+      let still = opts.still;
+      try { still = still || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* sin preferencia */ }
+      if (still || S.length === 1) {
+        S.forEach((s, i) => {
+          const fg = document.createElement('figure');
+          drawing(fg, FIG, fig, muscles, vb)(pose(fig, s));
+          if (S.length > 1) { const c = document.createElement('figcaption'); c.textContent = `${i + 1}. ${fig.frames[i].label || ''}`; fg.appendChild(c); }
+          box.appendChild(fg);
+        });
+        if (opts.label) opts.label.textContent = S.length === 1 ? (fig.frames[0].label || fig.label || '') : (fig.loop ? fig.label || '' : '');
+        return { stop() {} };
+      }
+      const fg = document.createElement('figure');
+      box.appendChild(fg);
+      const draw = drawing(fg, FIG, fig, muscles, vb), t0 = performance.now();
+      let raf = 0, last = null;
+      const tick = (now) => {
+        if (!fg.isConnected) return;
+        const { s, label } = stateAt(fig, S, now - t0);
+        draw(pose(fig, s));
+        if (opts.label && label !== last) { opts.label.textContent = label; last = label; }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      return { stop() { cancelAnimationFrame(raf); } };
+    }
+    return { find, mount };
+  })();
+  /* MONIGOTE-FIN */
+  const FIG = (() => { try { return JSON.parse(document.getElementById('figures-data').textContent || '{}'); } catch (e) { return {}; } })();
+  function figBox(e) {
+    const r = Monigote.find(FIG, e);
+    if (!r) return '';
+    const chips = r.muscles.map((m) => `<span class="mchip">${esc(FIG.muscles[m].name)}</span>`).join('');
+    return `<details class="fig"${st.figOpen ? ' open' : ''} data-fig="${esc(r.id)}" data-mus="${esc(r.muscles.join(','))}"><summary>Ver el movimiento y los músculos</summary>` +
+      `<div class="figbox"></div><p class="figlabel"></p>` + (chips ? `<p class="lbl">Músculos que trabajan:</p><div class="mchips">${chips}</div>` : '') + `</details>`;
+  }
+  function mountFigs() {
+    card.querySelectorAll('details.fig').forEach((d) => {
+      const box = d.querySelector('.figbox');
+      const go = () => { if (d._run) d._run.stop(); box.innerHTML = ''; d._run = Monigote.mount(box, FIG, d.dataset.fig, d.dataset.mus ? d.dataset.mus.split(',') : [], { label: d.querySelector('.figlabel') }); };
+      if (d.open) go();
+      d.addEventListener('toggle', () => { st.figOpen = d.open; save(); if (d.open) go(); else if (d._run) d._run.stop(); });
+    });
   }
 
   // ---------- Pintado ----------
@@ -346,6 +582,7 @@ button:active { transform: translateY(1px); }
     return (how.length ? `<details class="how"${open ? ' open' : ''}><summary>Cómo se hace</summary><ol>${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '') +
       (e.notes ? `<p class="note">${esc(e.notes)}</p>` : '') +
       (e.alt ? `<p class="note"><b>Si no te sale o te molesta:</b> ${esc(e.alt)}</p>` : '') +
+      figBox(e) +
       (video ? `<a class="video" href="${esc(href)}" target="_blank" rel="noopener">▶ Ver un vídeo de cómo se hace</a>` : '');
   }
 
@@ -362,7 +599,7 @@ button:active { transform: translateY(1px); }
     else if (s.type === 'reps') renderReps(s);
     else if (s.type === 'test') renderTest(s);
     else renderOpen(s);
-    renderPlan(); renderClock();
+    mountFigs(); renderPlan(); renderClock();
   }
 
   function renderStart() {
@@ -389,6 +626,7 @@ button:active { transform: translateY(1px); }
       `<div class="big" id="big">${fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : st.pausedLeft)}</div>` +
       (n ? `<p class="next">Después: <b>${esc(n.name)}</b> · ${esc(target(n))}</p>` : '') +
       (n ? `<p class="prep" id="prep" role="status"${st.prepSaid === st.i ? '' : ' hidden'}>${esc(prepText(n))}</p>` : '') +
+      (n ? figBox(n.e) : '') +
       `<p class="note center">${esc(s.note)}</p>` +
       `<div class="row"><button class="round" id="minus" type="button" aria-label="Quitar 15 segundos">−</button>` +
       `<button id="pause" type="button">${st.endAt ? 'Pausa' : 'Seguir'}</button>` +

@@ -38,6 +38,8 @@ blocks:
           - Baja como si te sentaras en una silla, con la espalda recta.
           - Sube empujando el suelo con los talones.
         notes: Las rodillas siguen la dirección de los pies.   # error típico o aviso
+        figure: squat_goblet       # monigote animado; lista: python3 scripts/coach.py figures
+        muscles: [cuadriceps, gluteos]   # músculos que se iluminan (si falta, los del monigote)
         alt: Sentarte y levantarte de una silla               # versión más fácil
         # video: https://…         # opcional; si no hay, la guía enlaza una búsqueda de vídeos
 
@@ -48,6 +50,7 @@ blocks:
     exercises:
       - name: Plancha
         seconds: 30
+        figure: plank
         how:
           - Apoya los antebrazos y las puntas de los pies; el cuerpo recto como una tabla.
           - Aprieta el abdomen y respira.
