@@ -118,6 +118,8 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
 .summary { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .summary td { padding: 4px 0; border-bottom: 1px dashed var(--line); }
 .summary td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 10px; }
+.prep { margin: 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.2rem; letter-spacing: .02em;
+        background: var(--surface); border: 2px solid var(--rest); border-radius: 12px; padding: 10px 12px; text-wrap: balance; }
 .copied { color: var(--ok); text-align: center; font-weight: 600; min-height: 1.4em; margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
@@ -214,14 +216,14 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
 
   // ---------- Estado (si el navegador no deja guardarlo, funciona igual) ----------
   const KEY = `entrenamiento:${D.date || ''}:${D.title || ''}`;
-  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, log: {}, tests: {}, sound: true, finishedAt: 0, fb: {} });
+  const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, prepSaid: -1, log: {}, tests: {}, sound: true, finishedAt: 0, fb: {} });
   let st = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* sin almacenamiento */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* sin almacenamiento */ } };
 
   // ---------- Sonido, vibración y pantalla encendida ----------
   let ac = null;
-  function audioOn() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } }
+  function audioOn() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } voiceOn(); }
   function beep(freq, len, vol) {
     if (!st.sound || !ac) return;
     try {
@@ -232,6 +234,37 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
     } catch (e) { /* sin audio */ }
   }
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* sin vibración */ } };
+
+  // ---------- Voz: aviso 10 s antes de acabar cada descanso ----------
+  const PREP_AT = 10;
+  const synth = window.speechSynthesis;
+  let voice = null, voiceReady = false;
+  function pickVoice() {
+    try {
+      const lang = (D.lang || 'es-ES').toLowerCase(), vs = synth.getVoices();
+      voice = vs.find((v) => v.lang.toLowerCase() === lang) || vs.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
+    } catch (e) { voice = null; }
+  }
+  if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { /* sin evento */ } }
+  // Algunos móviles solo dejan hablar si la primera frase sale de un toque del usuario.
+  function voiceOn() { if (!synth || voiceReady) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); voiceReady = true; } catch (e) { /* sin voz */ } }
+  function say(text) {
+    if (!st.sound || !synth) return;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = D.lang || 'es-ES'; if (voice) u.voice = voice;
+      synth.speak(u);
+    } catch (e) { /* sin voz */ }
+  }
+  function announce() {
+    st.prepSaid = st.i; save();
+    const n = S.slice(st.i + 1).find((x) => x.type !== 'rest');
+    if (!n) return;
+    const el = $('prep'); if (el) el.hidden = false;
+    buzz([120]);
+    say(prepText(n));
+  }
   let lock = null;
   async function wake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) { /* sin bloqueo */ } }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.i >= 0 && !st.finishedAt) wake(); });
@@ -239,7 +272,7 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
   // ---------- Flujo ----------
   let lastSec = null;
   function enter(i) {
-    st.i = i; st.endAt = 0; st.pausedLeft = 0; st.swStart = 0; st.testEnded = -1;
+    st.i = i; st.endAt = 0; st.pausedLeft = 0; st.swStart = 0; st.testEnded = -1; st.prepSaid = -1;
     const s = S[i];
     if (s && (s.type === 'timed' || s.type === 'rest')) st.endAt = Date.now() + s.t * 1000;
     if (s && s.type === 'open') st.openStart = Date.now();
@@ -261,6 +294,7 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
     if (s && !st.finishedAt) {
       if (st.endAt) {
         const left = (st.endAt - Date.now()) / 1000, sec = Math.ceil(left);
+        if (s.type === 'rest' && left <= PREP_AT && left > 0 && st.prepSaid !== st.i) announce();
         if (sec !== lastSec) { if (sec <= 3 && sec >= 1) beep(520, 0.12); lastSec = sec; }
         if (big) big.textContent = fmt(left);
         if (left <= 0) {
@@ -290,6 +324,29 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
     if (s.type === 'test') return 'test';
     return s.label || '';
   }
+  // Lo que se dice en voz: "Prepárate para la siguiente serie: Dominadas, de 3 a 5 repeticiones."
+  const secsTxt = (t) => {
+    const m = Math.floor(t / 60), s = Math.round(t % 60);
+    return [m && `${m} ${m === 1 ? 'minuto' : 'minutos'}`, s && `${s} segundos`].filter(Boolean).join(' y ');
+  };
+  function spoken(s) {
+    const e = s.e;
+    let amount = '';
+    if (s.type === 'reps') {
+      const n = nums(e.reps), x = repsExtra(e.reps);
+      amount = (n.length >= 2 ? `de ${n[0]} a ${n[n.length - 1]} repeticiones` : n.length ? `${n[0]} ${n[0] === 1 ? 'repetición' : 'repeticiones'}` : String(e.reps)) + (x ? ' ' + x : '');
+    } else if (s.type === 'timed' || (s.type === 'test' && s.t)) amount = secsTxt(s.t);
+    else if (s.type === 'open' && s.label) {
+      const n = nums(s.label), unit = /\bs$/.test(s.label) ? 'segundos' : 'minutos';
+      amount = n.length >= 2 ? `de ${n[0]} a ${n[n.length - 1]} ${unit}` : s.label;
+    }
+    return [s.name, e.load && `con ${e.load}`, amount].filter(Boolean).join(', ');
+  }
+  function prepText(n) {
+    const what = n.type === 'test' ? 'el siguiente test' : (n.set > 1 || n.round > 1) ? 'la siguiente serie' : 'el siguiente ejercicio';
+    return `Prepárate para ${what}: ${spoken(n)}.`;
+  }
+
   function head(s, strength) {
     const e = s.e;
     return `<div class="tag">${tagOf(s)}</div><h2 class="name">${esc(s.name)}</h2>` +
@@ -333,7 +390,7 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
       `<div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` +
       (D.why ? `<p class="note">${esc(D.why)}</p>` : '') +
       `<div class="big">${planned}</div><div class="sub">minutos aprox.</div>` +
-      `<p class="note">Te guío ejercicio a ejercicio y cada uno explica <b>cómo se hace</b>. Pulsa <b>Hecho</b> al terminar cada serie y apunta cuántas repeticiones hiciste. Los descansos cuentan solos: pitido en 3-2-1 y vibración al acabar.</p>` +
+      `<p class="note">Te guío ejercicio a ejercicio y cada uno explica <b>cómo se hace</b>. Pulsa <b>Hecho</b> al terminar cada serie y apunta cuántas repeticiones hiciste. Los descansos cuentan solos: 10 segundos antes de acabar te aviso en voz de lo que viene, y al final suena un pitido en 3-2-1 y vibra.</p>` +
       `<div class="row"><button class="primary" id="go" type="button">Empezar</button></div>`;
     $('go').onclick = start;
   }
@@ -345,6 +402,7 @@ textarea { width: 100%; min-height: 110px; font: inherit; font-size: .95rem; bac
       `<div class="tag">${tagOf(s)}</div><h2 class="name">Descanso</h2>` +
       `<div class="big" id="big">${fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : st.pausedLeft)}</div>` +
       (n ? `<p class="next">Después: <b>${esc(n.name)}</b> · ${esc(target(n))}</p>` : '') +
+      (n ? `<p class="prep" id="prep" role="status"${st.prepSaid === st.i ? '' : ' hidden'}>${esc(prepText(n))}</p>` : '') +
       `<p class="note center">${esc(s.note)}</p>` +
       `<div class="row"><button class="round" id="minus" type="button" aria-label="Quitar 15 segundos">−</button>` +
       `<button id="pause" type="button">${st.endAt ? 'Pausa' : 'Seguir'}</button>` +

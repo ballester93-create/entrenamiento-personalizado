@@ -88,7 +88,8 @@ Cada día, escribe `/plan` (o "¿qué toca mañana?"). El coach prepara la sesi�
 - Cada ejercicio trae **Cómo se hace** paso a paso, una versión más fácil por si no te sale y un enlace a vídeos.
 - El esfuerzo se explica con palabras: "para cuando sientas que podrías hacer 2 más".
 - Pulsa **Hecho** al terminar cada serie y apunta cuántas repeticiones hiciste con **−** y **+**.
-- Los descansos cuentan solos: pitido en 3-2-1 y vibración al acabar. Puedes sumar o quitar 15 segundos, pausar o saltarlos.
+- Los descansos cuentan solos. 10 segundos antes de que acaben te avisa **en voz** de lo que viene, por ejemplo: «Prepárate para la siguiente serie: Dominadas, de 3 a 5 repeticiones». Al final suena un pitido en 3-2-1 y vibra. Puedes sumar o quitar 15 segundos, pausar o saltarlos.
+- **Sonido no** quita pitidos y voz; el aviso sigue apareciendo en pantalla.
 - La pantalla no se apaga mientras entrenas (si tu navegador lo permite).
 
 ## 6. Cuéntale cómo fue · `/feedback`
