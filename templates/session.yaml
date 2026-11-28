@@ -1,0 +1,62 @@
+# Sesión · la escribe /plan como sessions/AAAA-MM-DD.yaml (coach/plan.md)
+# Validar:   python3 scripts/coach.py check AAAA-MM-DD
+# Visor:     python3 scripts/coach.py render AAAA-MM-DD
+
+date: 2026-01-10
+title: Fuerza cuerpo completo
+type: entreno              # entreno | test
+place: casa                # un lugar de material.yaml
+duration_min: 40           # ≤ goals.availability.minutes_per_session
+rpe: 6                     # esfuerzo objetivo de la sesión, 1–10
+block: {name: Base, week: 2}
+why: >-
+  Una o dos frases: qué toca hoy y por qué (semana del bloque, último feedback).
+
+blocks:
+  - name: Calentamiento
+    minutes: 6
+    exercises:
+      - name: Movilidad de cadera y hombros
+        reps: 10 por lado
+
+  - name: Fuerza
+    minutes: 24
+    exercises:
+      - name: Sentadilla goblet
+        equipment: mancuernas    # material del lugar; sin este campo = peso corporal
+        sets: 3
+        reps: 8-12
+        load: 12 kg              # kg, color de banda, ritmo…
+        rpe: 7
+        rest_s: 90
+        tempo: 3-1-1             # opcional: segundos bajando-pausa-subiendo
+        notes: Talones apoyados, rodillas hacia fuera.
+        alt: Sentadilla a silla  # alternativa si molesta o no sale
+
+  - name: Circuito de tronco
+    minutes: 6
+    rounds: 2                    # opcional: vueltas de circuito
+    rest_s: 60                   # descanso entre vueltas
+    exercises:
+      - name: Plancha
+        reps: 30 s
+      - name: Bird dog
+        reps: 8 por lado
+
+  - name: Vuelta a la calma
+    minutes: 4
+    exercises:
+      - name: Andar suave
+        minutes: 2
+        intensity: RPE 2 · podrías cantar
+      - name: Estiramientos suaves
+        minutes: 2
+
+feedback:                  # lo rellena /feedback después de entrenar
+#  done: completa           # completa | parcial | no
+#  rpe: 6                   # esfuerzo global real, 1–10
+#  minutes: 42
+#  pain: {where: zona lumbar, score: 2, worse_during: false}   # o null
+#  exercises:               # solo lo que cambió respecto al plan
+#    - {name: Sentadilla goblet, sets_done: 3/3, actual: "3×12 · 12 kg"}
+#  notes: texto libre o transcripción del audio

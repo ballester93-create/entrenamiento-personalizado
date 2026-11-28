@@ -1,0 +1,6 @@
+# Visores generados (se regeneran con scripts/coach.py render)
+sessions/*.html
+examples/**/*.html
+
+__pycache__/
+.DS_Store

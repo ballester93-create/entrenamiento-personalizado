@@ -1,0 +1,21 @@
+# Nivel y tests · lo rellena /test (coach/test.md)
+# Se repiten cada 6–8 semanas, al final de cada bloque.
+
+battery:
+  chosen_on:            # AAAA-MM-DD
+  reason:               # por qué estos tests para este atleta
+  tests: []             # ids de coach/test.md, p. ej. [resting_hr_bpm, cooper_m, pushups_knees]
+
+next_due:               # AAAA-MM-DD del próximo test
+
+level:
+  endurance:            # principiante | intermedio | avanzado
+  strength:
+  summary:              # una línea: desde dónde empieza
+
+results: []
+#  - date: 2026-01-10
+#    values:
+#      cooper_m: 1450
+#      pushups_knees: 11
+#    notes: andando rápido con tramos de trote; RPE 8

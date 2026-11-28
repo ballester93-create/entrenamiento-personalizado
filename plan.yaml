@@ -1,0 +1,15 @@
+# Bloque actual · lo crea /plan cuando está vacío o ha terminado (coach/plan.md)
+
+block:
+  name:
+  start:                # AAAA-MM-DD (lunes)
+  weeks:                # 6–8; la última termina con test
+  deload_weeks: []      # p. ej. [4]
+  goal:                 # qué debe conseguir este bloque, medible
+
+week: {}                # semana tipo: día disponible → enfoque, lugar y RPE objetivo
+#  mar: {focus: Intervalos andar/trotar, place: aire libre, rpe: 5}
+
+progression: []         # reglas concretas para subir de una sesión a la siguiente
+
+history: []             # bloques anteriores: {name, start, weeks, result}

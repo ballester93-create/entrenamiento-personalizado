@@ -1,0 +1,41 @@
+# Atleta · lo rellena /alta (coach/alta.md)
+
+name:
+
+basics:
+  age:
+  height_cm:
+  weight_kg:            # solo si el objetivo lo necesita
+  sex:                  # opcional: solo para comparar con tablas de referencia
+
+# Qué haces ahora (último mes). Lo más importante: fija desde dónde empiezas.
+# [] si no haces nada.
+current_activity:
+#  - activity: caminar
+#    times_per_week: 3
+#    minutes: 30
+#    rpe: 3             # lo dura que resulta, del 1 al 10
+
+experience:
+  level:                # nunca | lo_dejo | regular
+  detail:               # qué hacías o haces, y cuándo lo dejaste o desde cuándo
+
+health:
+  # Cribado. Cualquier true → primero el médico, luego el plan.
+  screening:
+    heart_condition:        # ¿problema de corazón diagnosticado?
+    chest_pain:             # ¿dolor u opresión en el pecho, en reposo o con esfuerzo?
+    high_blood_pressure:    # ¿tensión alta?
+    dizziness_or_fainting:  # ¿mareos con pérdida de equilibrio o desmayos en el último año?
+    pregnancy:              # ¿embarazo, o parto en los últimos 6 meses?
+    medication:             # ¿medicación habitual por alguna enfermedad?
+  medical_clearance:        # solo si hay algún true
+    cleared:                # true cuando el médico da el visto bueno
+    date:
+    restrictions:
+  injuries: []
+  #  - area: zona lumbar
+  #    detail: molestia 2/10 tras muchas horas de silla; no baja a la pierna
+  #    since: 2025-06
+  avoid: []                 # ejercicios que no puedes o no quieres hacer (nombres cortos)
+  notes:

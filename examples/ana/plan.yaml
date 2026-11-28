@@ -1,0 +1,21 @@
+# Ejemplo ficticio · ver plan.yaml en la raíz para la plantilla comentada
+
+block:
+  name: Base · de andar a trotar
+  start: 2026-11-16
+  weeks: 6
+  deload_weeks: [4]
+  goal: Trotar 15 min seguidos; 3 × 12 de sentadilla goblet con 12 kg; plancha de 60 s
+
+week:
+  mar: {focus: Intervalos andar/trotar, place: aire libre, rpe: 5}
+  jue: {focus: Fuerza cuerpo completo + tronco, place: casa, rpe: 6}
+  dom: {focus: Trote suave en tramos largos + tronco, place: aire libre, rpe: 4}
+
+progression:
+  - "Martes: semana 1 = 6 × (1' trote + 2' andar); +30 s de trote por tramo cada semana si RPE ≤ 6 y lumbar ≤ 3/10"
+  - "Domingo: tramos más largos que el martes (+30 s por semana), siempre a ritmo de conversación"
+  - "Fuerza: doble progresión 8–12 reps; con 3 × 12 a RPE ≤ 8, siguiente peso"
+  - "Semana 4: descarga (−30 % de volumen, mismo ritmo)"
+
+history: []

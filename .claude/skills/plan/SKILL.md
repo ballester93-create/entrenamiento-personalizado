@@ -1,0 +1,8 @@
+---
+name: plan
+description: Planifica la sesión de mañana (o del próximo día de entreno) a partir del perfil, el bloque actual y el feedback reciente; la valida con scripts/coach.py y genera el HTML. Úsala a diario o cuando pregunten qué toca entrenar.
+---
+
+Lee y sigue `coach/plan.md` de principio a fin. Reglas generales en `AGENTS.md`; método en `coach/metodo.md`.
+
+Fecha pedida (si está vacía, mañana): $ARGUMENTS

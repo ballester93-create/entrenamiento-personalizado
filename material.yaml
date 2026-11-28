@@ -1,0 +1,14 @@
+# Dónde entrenas y con qué · lo rellena /alta (coach/alta.md)
+# Cada lugar lista su material real como "nombre: detalle". Sin material = solo peso corporal.
+# Un gimnasio equipado se escribe "gimnasio: completo".
+
+default:                # lugar habitual
+places: {}
+#  casa:
+#    esterilla:
+#    bandas elásticas: ligera, media y fuerte
+#    mancuernas: ajustables de 2 a 12 kg
+#  aire libre:
+#    zapatillas de correr:
+#  gimnasio: completo
+notes:

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sesión de entreno</title>
+<!--
+  Visor de una sesión. scripts/coach.py render sustituye el JSON de <script id="session-data">.
+  Sin script (p. ej. en una app de chat): pega ahí la sesión en JSON y abre el archivo.
+-->
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --mute: #6b6a64; --line: #e2e0d8;
+    --acc: #0f7b5f; --acc-ink: #ffffff; --soft: #e6f2ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131312; --card: #1d1d1b; --ink: #edece7; --mute: #9d9c95; --line: #34332f;
+            --acc: #45c495; --acc-ink: #0b1f17; --soft: #182a22; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 104px; }
+  .eyebrow { margin: 0; color: var(--mute); font-size: .88rem; }
+  .eyebrow::first-letter { text-transform: uppercase; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: .2rem 0 .7rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .7rem; font-size: .88rem; }
+  .why { background: var(--soft); border-radius: 12px; padding: .75rem .9rem; margin: 1rem 0 .5rem; }
+  .tip { color: var(--mute); font-size: .88rem; margin: .5rem 0 0; }
+  h2 { display: flex; justify-content: space-between; gap: 1rem; font-size: .78rem; letter-spacing: .07em;
+       text-transform: uppercase; color: var(--mute); margin: 1.7rem 0 .5rem; }
+  .ex { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .85rem .95rem; margin: .5rem 0; }
+  .ex.done { border-color: var(--acc); }
+  .ex h3 { font-size: 1.05rem; margin: 0; }
+  .rx { font-weight: 600; margin: .2rem 0 0; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--mute); font-size: .88rem; margin: .25rem 0 0; }
+  .row { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .65rem; }
+  .set { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--line); background: none;
+         color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .set.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
+         padding: .5rem .95rem; font: inherit; font-size: .92rem; cursor: pointer; }
+  .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 600; }
+  .ml { margin-left: auto; }
+  details { margin-top: .6rem; }
+  summary { cursor: pointer; color: var(--mute); font-size: .88rem; }
+  input[type=text], input[type=number], textarea { width: 100%; margin-top: .4rem; font: inherit; color: var(--ink);
+         background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .7rem; }
+  textarea { min-height: 6.5rem; resize: vertical; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: .6rem; }
+  th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .q { margin: 1.2rem 0; }
+  .t { display: block; font-weight: 600; margin-bottom: .45rem; }
+  .seg { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem; cursor: pointer; background: var(--card); }
+  .seg input:checked + label { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
+  .seg input:focus-visible + label { outline: 2px solid var(--acc); outline-offset: 2px; }
+  input[type=range] { width: 100%; accent-color: var(--acc); }
+  .check { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--card); border: 1px solid var(--line);
+        border-radius: 12px; padding: .8rem; font-size: .85rem; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: center; justify-content: center; gap: 1rem;
+         background: var(--acc); color: var(--acc-ink); font-weight: 600; font-size: 1.1rem; font-variant-numeric: tabular-nums;
+         padding: .9rem 16px calc(.9rem + env(safe-area-inset-bottom)); }
+  .bar.show { display: flex; }
+  .bar button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; padding: .3rem .9rem; font: inherit; font-size: .9rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header id="head"></header>
+  <div id="blocks"></div>
+
+  <details class="ex">
+    <summary>Cómo medir el esfuerzo (RPE y prueba del habla)</summary>
+    <table>
+      <tr><th>RPE</th><th>Sensación</th><th>Al hablar</th></tr>
+      <tr><td>1–2</td><td>Muy fácil</td><td>Podrías cantar</td></tr>
+      <tr><td>3–4</td><td>Suave</td><td>Conversas con frases largas</td></tr>
+      <tr><td>5–6</td><td>Moderado</td><td>Frases cortas</td></tr>
+      <tr><td>7–8</td><td>Duro</td><td>Solo unas palabras</td></tr>
+      <tr><td>9–10</td><td>Máximo</td><td>No puedes hablar</td></tr>
+    </table>
+    <p class="sub">En fuerza, RPE 8 = te quedan unas 2 repeticiones; RPE 10 = no sale ni una más.</p>
+  </details>
+
+  <h2><span>Feedback</span><span>1 minuto</span></h2>
+  <form id="fb" class="ex">
+    <div class="q">
+      <span class="t">¿La hiciste?</span>
+      <div class="seg">
+        <input type="radio" name="done" id="d1" value="completa" checked><label for="d1">Completa</label>
+        <input type="radio" name="done" id="d2" value="parcial"><label for="d2">Parcial</label>
+        <input type="radio" name="done" id="d3" value="no"><label for="d3">No</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="t" for="rpe">Esfuerzo global: <span id="rpeVal"></span></label>
+      <input type="range" id="rpe" min="1" max="10" step="1">
+    </div>
+    <div class="q">
+      <label class="t" for="min">Minutos reales</label>
+      <input type="number" id="min" inputmode="numeric" min="0">
+    </div>
+    <div class="q">
+      <span class="t">¿Dolor o molestia?</span>
+      <div class="seg">
+        <input type="radio" name="pain" id="p0" value="no" checked><label for="p0">No</label>
+        <input type="radio" name="pain" id="p1" value="si"><label for="p1">Sí</label>
+      </div>
+      <div id="painBox" hidden>
+        <input type="text" id="painWhere" placeholder="¿Dónde? p. ej. rodilla derecha">
+        <label class="sub" for="painScore">Intensidad: <b id="painVal">2</b>/10</label>
+        <input type="range" id="painScore" min="0" max="10" value="2">
+        <label class="check"><input type="checkbox" id="painWorse"> Empeoró al entrenar</label>
+      </div>
+    </div>
+    <div class="q">
+      <label class="t" for="notes">¿Algo más? Sueño, energía, qué fue fácil o difícil</label>
+      <textarea id="notes" placeholder="Escribe o dicta…"></textarea>
+      <div class="row"><button type="button" class="btn" id="mic">🎤 Dictar</button><span class="sub" id="micHint"></span></div>
+    </div>
+    <button type="submit" class="btn primary">Generar feedback</button>
+  </form>
+  <div id="out" hidden>
+    <p class="sub">Pégalo en el chat con <b>/feedback</b>: el coach lo guarda en tu sesión y ajusta la siguiente.</p>
+    <pre id="yaml"></pre>
+    <div class="row"><button type="button" class="btn primary" id="copy">Copiar</button><button type="button" class="btn" id="dl">Descargar</button></div>
+  </div>
+</main>
+<div class="bar" id="bar" role="status"><span id="clock"></span><button type="button" id="skip">Saltar</button></div>
+
+<script id="session-data" type="application/json">{"date":"2026-01-10","title":"Ejemplo · fuerza cuerpo completo","place":"casa","duration_min":30,"rpe":6,"why":"Plantilla de ejemplo. Genera la tuya con: python3 scripts/coach.py render AAAA-MM-DD","blocks":[{"name":"Calentamiento","minutes":5,"exercises":[{"name":"Movilidad general","minutes":5}]},{"name":"Fuerza","minutes":22,"exercises":[{"name":"Sentadilla goblet","equipment":"mancuernas","sets":3,"reps":"8-12","load":"10 kg","rpe":7,"rest_s":90,"alt":"Sentadilla a silla"},{"name":"Flexiones con rodillas","sets":3,"reps":"8-10","rpe":7,"rest_s":60,"alt":"Flexiones en pared"}]},{"name":"Vuelta a la calma","minutes":3,"exercises":[{"name":"Estiramientos suaves","minutes":3}]}]}</script>
+<script>
+(() => {
+  'use strict';
+  const S = JSON.parse(document.getElementById('session-data').textContent || '{}');
+  const $ = (q) => document.querySelector(q);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const num = (v) => { const m = String(v ?? '').match(/\d+(?:[.,]\d+)?/g); return m ? Math.max(...m.map((x) => parseFloat(x.replace(',', '.')))) : null; };
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const restTxt = (s) => (s < 60 ? `${s} s` : s % 60 ? mmss(s) : `${s / 60} min`);
+  const talk = (r) => (r <= 2 ? 'podrías cantar' : r <= 4 ? 'conversas con frases largas' : r <= 6 ? 'hablas en frases cortas' : r <= 8 ? 'solo dices unas palabras' : 'no puedes hablar');
+  const RPE_TXT = ['', 'muy fácil', 'muy fácil', 'suave', 'suave', 'moderado', 'moderado', 'duro', 'duro', 'muy duro', 'máximo'];
+
+  // Estado local: series marcadas y notas. Si el navegador no lo permite, la página funciona igual.
+  const KEY = `entreno:${S.date || 'sesion'}`;
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.sets = st.sets || {}; st.notes = st.notes || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* sin almacenamiento */ } };
+
+  // ── Cabecera ──
+  const date = new Date(`${S.date}T12:00:00`);
+  const dateTxt = isNaN(date) ? '' : date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const rpe = num(S.rpe);
+  const blk = S.block && S.block.name ? `${S.block.name}${S.block.week ? ` · sem. ${S.block.week}` : ''}` : '';
+  const chips = [S.duration_min && `${S.duration_min} min`, S.place, rpe && `RPE ${S.rpe}`, S.type === 'test' && 'Día de test', blk].filter(Boolean);
+  document.title = `${S.title || 'Sesión'}${S.date ? ` · ${S.date}` : ''}`;
+  $('#head').innerHTML = `
+    <p class="eyebrow">${esc(dateTxt)}</p>
+    <h1>${esc(S.title || 'Sesión')}</h1>
+    <div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+    ${S.why ? `<p class="why">${esc(S.why)}</p>` : ''}
+    <p class="tip">${rpe ? `Esfuerzo objetivo: ${esc(talk(rpe))}. ` : ''}Si hoy llegas con poca energía o alguna molestia, usa las alternativas y baja 1–2 puntos el esfuerzo.</p>`;
+
+  // ── Ejercicios ──
+  const EX = {};
+  const isDone = (id) => (st.sets[id] || []).filter(Boolean).length >= EX[id].sets;
+  const card = (e, id, rounds) => {
+    const sets = Number.isInteger(+e.sets) && +e.sets > 0 ? Math.min(+e.sets, 12) : rounds && rounds <= 12 ? rounds : 1;
+    const rest = num(e.rest_s);
+    EX[id] = { e, sets, rest };
+    const rx = [e.sets && e.reps ? `${e.sets} × ${e.reps}` : e.sets ? `${e.sets} series` : e.reps,
+      e.minutes && `${e.minutes} min`, e.distance, e.load, e.rpe && `RPE ${e.rpe}`].filter(Boolean).join(' · ');
+    const sub = [e.intensity, rest && `Descanso ${restTxt(rest)}`, e.tempo && `Tempo ${e.tempo}`].filter(Boolean).join(' · ');
+    const on = st.sets[id] || [];
+    const dots = Array.from({ length: sets }, (_, i) =>
+      `<button type="button" class="set${on[i] ? ' on' : ''}" data-id="${id}" data-i="${i}" aria-pressed="${!!on[i]}" aria-label="Serie ${i + 1} de ${sets}">${sets > 1 ? i + 1 : '✓'}</button>`).join('');
+    return `<article class="ex${isDone(id) ? ' done' : ''}" id="ex-${id}">
+      <h3>${esc(e.name)}</h3>
+      ${rx ? `<p class="rx">${esc(rx)}</p>` : ''}
+      ${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
+      ${e.notes ? `<p class="sub">${esc(e.notes)}</p>` : ''}
+      ${e.alt ? `<p class="sub"><b>Alternativa:</b> ${esc(e.alt)}</p>` : ''}
+      <div class="row">${dots}${rest ? `<button type="button" class="btn ml" data-rest="${rest}">⏱ ${restTxt(rest)}</button>` : ''}</div>
+      <details${st.notes[id] ? ' open' : ''}><summary>Anotar lo que hiciste</summary>
+        <input type="text" data-note="${id}" value="${esc(st.notes[id] || '')}" placeholder="p. ej. 3×12 · 14 kg, la última costó"></details>
+    </article>`;
+  };
+  $('#blocks').innerHTML = (S.blocks || []).map((b, bi) => {
+    b = b || {};
+    const meta = [b.rounds && `${b.rounds} vueltas`, b.rest_s && `descanso ${restTxt(num(b.rest_s))} entre vueltas`, b.notes].filter(Boolean).join(' · ');
+    return `<section>
+      <h2><span>${esc(b.name || 'Bloque')}</span><span>${b.minutes ? `${esc(b.minutes)} min` : ''}</span></h2>
+      ${meta ? `<p class="sub">${esc(meta)}</p>` : ''}
+      ${(b.exercises || []).map((e, ei) => card(e || {}, `${bi}-${ei}`, num(b.rounds))).join('')}
+    </section>`;
+  }).join('');
+
+  // ── Temporizador de descanso ──
+  let end = 0, iv = null, ac = null;
+  const bar = $('#bar'), clock = $('#clock');
+  function beep() {
+    if (!ac) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 880; g.gain.setValueAtTime(0.25, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.6);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.6);
+    } catch (e) { /* sin audio */ }
+  }
+  function tick() {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    clock.textContent = left ? `Descanso ${mmss(left)}` : '¡Siguiente serie!';
+    if (left) return;
+    clearInterval(iv); beep();
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    const mine = end; setTimeout(() => { if (end === mine) bar.classList.remove('show'); }, 2500);
+  }
+  function startTimer(sec) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; }
+    end = Date.now() + sec * 1000; bar.classList.add('show');
+    clearInterval(iv); iv = setInterval(tick, 250); tick();
+  }
+  $('#skip').addEventListener('click', () => { clearInterval(iv); end = 0; bar.classList.remove('show'); });
+
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.set');
+    if (b) {
+      const id = b.dataset.id, i = +b.dataset.i, x = EX[id];
+      const arr = (st.sets[id] = st.sets[id] || []);
+      arr[i] = !arr[i];
+      b.classList.toggle('on', arr[i]); b.setAttribute('aria-pressed', String(arr[i]));
+      $(`#ex-${id}`).classList.toggle('done', isDone(id));
+      save();
+      if (arr[i] && x.rest && arr.filter(Boolean).length < x.sets) startTimer(x.rest);
+      return;
+    }
+    const r = ev.target.closest('[data-rest]');
+    if (r) startTimer(+r.dataset.rest);
+  });
+  document.addEventListener('input', (ev) => {
+    const id = ev.target.dataset && ev.target.dataset.note;
+    if (id) { st.notes[id] = ev.target.value; save(); }
+    if (ev.target.id === 'notes') { st.comment = ev.target.value; save(); }
+  });
+
+  // ── Encuesta ──
+  const rpeIn = $('#rpe');
+  rpeIn.value = rpe || 5;
+  const showRpe = () => { $('#rpeVal').textContent = `${rpeIn.value} · ${RPE_TXT[rpeIn.value]}`; };
+  rpeIn.addEventListener('input', showRpe); showRpe();
+  $('#min').value = num(S.duration_min) || '';
+  $('#notes').value = st.comment || '';
+  document.querySelectorAll('input[name=pain]').forEach((r) => r.addEventListener('change', () => { $('#painBox').hidden = $('#p0').checked; }));
+  $('#painScore').addEventListener('input', () => { $('#painVal').textContent = $('#painScore').value; });
+
+  // Dictado por voz (si el navegador lo permite; si no, el micrófono del teclado).
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $('#mic').hidden = true;
+    $('#micHint').textContent = 'Para dictar, usa el micrófono del teclado.';
+  } else {
+    let rec = null;
+    $('#mic').addEventListener('click', () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = S.lang || 'es-ES'; rec.continuous = true; rec.interimResults = false;
+      rec.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (!e.results[i].isFinal) continue;
+          const n = $('#notes');
+          n.value = `${n.value.trim()} ${e.results[i][0].transcript.trim()}`.trim();
+          st.comment = n.value; save();
+        }
+      };
+      rec.onerror = (e) => { $('#micHint').textContent = `No se pudo dictar (${e.error}). Usa el micrófono del teclado.`; };
+      rec.onend = () => { rec = null; $('#mic').textContent = '🎤 Dictar'; };
+      rec.start(); $('#mic').textContent = '⏹ Parar';
+    });
+  }
+
+  $('#fb').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const q = (v) => JSON.stringify(String(v));
+    let y = `# sesión ${S.date || ''}\nfeedback:\n`;
+    y += `  done: ${document.querySelector('input[name=done]:checked').value}\n  rpe: ${rpeIn.value}\n`;
+    const m = parseInt($('#min').value, 10);
+    if (m >= 0) y += `  minutes: ${m}\n`;
+    y += $('#p1').checked
+      ? `  pain:\n    where: ${q($('#painWhere').value.trim() || 'sin indicar')}\n    score: ${$('#painScore').value}\n    worse_during: ${$('#painWorse').checked}\n`
+      : '  pain: null\n';
+    const ticked = Object.values(st.sets).some((a) => a.some(Boolean));
+    const ex = Object.entries(EX).map(([id, { e }]) => {
+      const done = (st.sets[id] || []).filter(Boolean).length;
+      const note = (st.notes[id] || '').trim();
+      const item = { name: e.name };
+      if (ticked && Number.isInteger(+e.sets) && done < +e.sets) item.sets_done = `${done}/${e.sets}`;
+      if (note) item.actual = note;
+      return Object.keys(item).length > 1 ? item : null;
+    }).filter(Boolean);
+    if (ex.length) {
+      y += '  exercises:\n';
+      ex.forEach((o) => {
+        y += `    - name: ${q(o.name)}\n`;
+        if (o.sets_done) y += `      sets_done: ${q(o.sets_done)}\n`;
+        if (o.actual) y += `      actual: ${q(o.actual)}\n`;
+      });
+    }
+    const notes = $('#notes').value.trim();
+    if (notes) y += `  notes: ${q(notes)}\n`;
+    $('#yaml').textContent = y;
+    $('#out').hidden = false;
+    $('#out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#yaml').textContent); $('#copy').textContent = 'Copiado ✓'; } catch (e) {
+      const r = document.createRange(); r.selectNodeContents($('#yaml'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      $('#copy').textContent = 'Seleccionado: copia a mano';
+    }
+  });
+  $('#dl').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([$('#yaml').textContent], { type: 'text/yaml' }));
+    a.download = `feedback-${S.date || 'sesion'}.yaml`; a.click();
+  });
+})();
+</script>
+</body>
+</html>

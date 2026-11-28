@@ -1,0 +1,46 @@
+date: 2026-11-24
+title: Intervalos andar/trotar
+type: entreno
+place: aire libre
+duration_min: 35
+rpe: 5
+block: {name: Base · de andar a trotar, week: 2}
+why: >-
+  Semana 2. La semana pasada completaste 6 × 1' de trote con RPE 5 y sin molestias;
+  hoy subimos a tramos de 1'30".
+
+blocks:
+  - name: Calentamiento
+    minutes: 8
+    exercises:
+      - name: Andar a paso vivo
+        minutes: 6
+        intensity: RPE 3
+      - name: Movilidad de tobillos y cadera
+        reps: 10 por lado
+
+  - name: Principal
+    minutes: 21
+    exercises:
+      - name: Trote suave + andar
+        equipment: zapatillas de correr
+        sets: 6
+        reps: 1'30" trote + 2' andar
+        rpe: 5
+        intensity: Trote en el que puedas hablar en frases cortas
+        alt: 1' trote + 2'30" andar
+
+  - name: Vuelta a la calma
+    minutes: 6
+    exercises:
+      - name: Andar suave
+        minutes: 3
+      - name: Estiramiento de gemelos y cadera
+        minutes: 3
+
+feedback:
+  done: completa
+  rpe: 5
+  minutes: 36
+  pain: null
+  notes: Los dos últimos trotes costaron más, pero podía hablar. Espalda bien.

@@ -1,0 +1,20 @@
+# Objetivos y tiempo disponible · lo rellena /alta (coach/alta.md)
+# Uno manda (main); los demás acompañan (secondary).
+
+main:
+  goal:                 # en tus palabras: "correr 5 km", "perder 5 kg", "moverme sin dolor de espalda"
+  type:                 # resistencia | fuerza | peso | salud | movilidad | deporte
+  target:               # cómo sabremos que lo has conseguido (medible si se puede)
+  deadline:             # AAAA-MM-DD
+  why:                  # por qué te importa
+
+secondary: []
+#  - goal: ganar algo de fuerza
+#    type: fuerza
+
+availability:
+  days_per_week:
+  days: []              # lun mar mie jue vie sab dom
+  minutes_per_session:
+  time:                 # hora habitual, p. ej. "07:30"
+  notes:                # variaciones: "el domingo tengo 60 min"
