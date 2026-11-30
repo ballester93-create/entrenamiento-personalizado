@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html as H
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -415,6 +417,240 @@ def progress(tests: dict):
         print(f"\nPróximo test: {tests['next_due']}")
 
 
+# ── versión fija de la guía (se ve aunque el visor no ejecute JavaScript) ──
+# Misma geometría que el monigote de templates/session.html (Monigote): si cambias una, cambia la otra.
+LEN = {"torso": 50, "neck": 7, "head": 9, "uarm": 27, "farm": 25, "thigh": 38, "shin": 36, "foot": 12}
+LIMBS = {"wrist": ("shoulder", "uarm", "farm", "Arm"), "wrist2": ("shoulder", "uarm2", "farm2", "Arm"),
+         "ankle": ("hip", "thigh", "shin", "Leg"), "ankle2": ("hip", "thigh2", "shin2", "Leg")}
+HINT = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
+MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def _dir(a):
+    r = math.radians(a)
+    return (math.sin(r), -math.cos(r))
+
+
+def _add(p, v, length):
+    return (p[0] + v[0] * length, p[1] + v[1] * length)
+
+
+def _ik(p, t, l1, l2, hint):
+    dx, dy = t[0] - p[0], t[1] - p[1]
+    d = max(abs(l1 - l2) + 0.01, min(l1 + l2 - 0.01, math.hypot(dx, dy)))
+    base = math.degrees(math.atan2(dx, -dy))
+    off = math.degrees(math.acos(max(-1.0, min(1.0, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))))
+    end, h, best = _add(p, _dir(base), d), HINT.get(hint, HINT["right"]), None
+    for sign in (1, -1):
+        a1 = base + sign * off
+        j = _add(p, _dir(a1), l1)
+        score = (j[0] - (p[0] + end[0]) / 2) * h[0] + (j[1] - (p[1] + end[1]) / 2) * h[1]
+        if best is None or score > best[0]:
+            best = (score, a1, math.degrees(math.atan2(end[0] - j[0], j[1] - end[1])))
+    return best[1], best[2]
+
+
+def _joints(root, s):
+    at = tuple(s["at"])
+    if root == "ankle":
+        hip = _add(_add(at, _dir(s["shin"]), -LEN["shin"]), _dir(s["thigh"]), -LEN["thigh"])
+    elif root == "toe":
+        hip = _add(_add(_add(at, _dir(s["foot"]), -LEN["foot"]), _dir(s["shin"]), -LEN["shin"]), _dir(s["thigh"]), -LEN["thigh"])
+    elif root == "knee":
+        hip = _add(at, _dir(s["thigh"]), -LEN["thigh"])
+    elif root == "shoulder":
+        hip = _add(at, _dir(s["torso"]), -(LEN["torso"] + s["shrug"]))
+    else:
+        hip = at
+    J = {"hip": hip, "base": _add(hip, _dir(s["torso"]), LEN["torso"]), "shoulder": _add(hip, _dir(s["torso"]), LEN["torso"] + s["shrug"])}
+    J["neck"] = _add(J["base"], _dir(s["neck"]), LEN["neck"])
+    J["head"] = _add(J["base"], _dir(s["neck"]), LEN["neck"] + LEN["head"])
+    for k in ("", "2"):
+        J["elbow" + k] = _add(J["shoulder"], _dir(s["uarm" + k]), LEN["uarm"])
+        J["wrist" + k] = _add(J["elbow" + k], _dir(s["farm" + k]), LEN["farm"])
+        J["knee" + k] = _add(J["hip"], _dir(s["thigh" + k]), LEN["thigh"])
+        J["ankle" + k] = _add(J["knee" + k], _dir(s["shin" + k]), LEN["shin"])
+        J["toe" + k] = _add(J["ankle" + k], _dir(s["foot" + k]), LEN["foot"])
+    return J
+
+
+def _pose(fig, f):
+    s = {"torso": 0, "shrug": 0, "uarm": 180, "farm": 180, "thigh": 180, "shin": 180, "foot": 95, **f}
+    if f.get("neck") is None:
+        s["neck"] = s["torso"]
+    for k in ("uarm", "farm", "thigh", "shin", "foot"):
+        if f.get(k + "2") is None:
+            s[k + "2"] = s[k]
+    s["at"] = f.get("at") or [0, 0]
+    J = _joints(fig.get("root"), s)
+    for tip, (frm, a1, a2, kind) in LIMBS.items():
+        near, t = tip.rstrip("2"), f.get(tip + "T")
+        if not t and tip != near and f.get(near + "T") and f.get(a1) is None:
+            t = f[near + "T"]
+        if t:
+            lens = (LEN["uarm"], LEN["farm"]) if kind == "Arm" else (LEN["thigh"], LEN["shin"])
+            hint = f.get("bend" + kind) or fig.get("bend" + kind) or ("left" if kind == "Arm" else "right")
+            s[a1], s[a2] = _ik(J[frm], t, *lens, hint)
+    return _joints(fig.get("root"), s)
+
+
+def figure_html(cat: dict, fid: str, muscles: list) -> str:
+    """Las posiciones clave del monigote, quietas, como SVG."""
+    fig = cat["figures"][fid]
+    frames = fig["frames"] if not fig.get("loop") else [fig["frames"][0], fig["frames"][len(fig["frames"]) // 2]]
+    poses = [_pose(fig, f) for f in frames]
+    pts = [q for J in poses for q in J.values()]
+    pts += [(J["head"][0] + dx, J["head"][1] + dy) for J in poses for dx in (-9, 9) for dy in (-9, 9)]
+    for pr in fig.get("props") or []:
+        if pr["t"] == "line":
+            pts += [tuple(pr["p"][:2]), tuple(pr["p"][2:])]
+        elif pr["t"] == "circle":
+            x, y, r = pr["p"]
+            pts += [(x - r, y - r), (x + r, y + r)]
+        elif pr["t"] == "band":
+            pts.append(tuple(pr["to"]))
+        elif pr["t"] == "floor":
+            pts.append((pts[0][0], 2))
+    x0, y0 = min(q[0] for q in pts) - 10, min(q[1] for q in pts) - 10
+    w, h = max(q[0] for q in pts) - x0 + 10, max(q[1] for q in pts) - y0 + 10
+    ln = lambda a, b, extra="": f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"{extra}/>'
+    out = []
+    for i, J in enumerate(poses):
+        seg = {"torso": (J["hip"], J["base"]), "neck": (J["base"], J["neck"])}
+        for k in ("", "2"):
+            seg.update({"uarm" + k: (J["shoulder"], J["elbow" + k]), "farm" + k: (J["elbow" + k], J["wrist" + k]),
+                        "thigh" + k: (J["hip"], J["knee" + k]), "shin" + k: (J["knee" + k], J["ankle" + k]), "foot" + k: (J["ankle" + k], J["toe" + k])})
+        props, dyn, mus = [], [], {"far": [], "near": []}
+        for pr in fig.get("props") or []:
+            if pr["t"] == "floor":
+                props.append(f'<line x1="{x0:.1f}" y1="0" x2="{x0 + w:.1f}" y2="0" class="floor"/>')
+            elif pr["t"] == "line":
+                props.append(ln(pr["p"][:2], pr["p"][2:], f' stroke-width="{pr.get("w", 2.5)}"'))
+            elif pr["t"] == "circle":
+                props.append('<circle cx="{}" cy="{}" r="{}"/>'.format(*pr["p"]))
+            elif pr["t"] == "band":
+                props.append(ln(J[pr.get("at", "wrist")], pr["to"], ' stroke-dasharray="3 2"'))
+            elif pr["t"] == "dumbbell":
+                wr, el = J[pr.get("at", "wrist")], J[pr.get("at", "wrist").replace("wrist", "elbow")]
+                n = math.hypot(wr[0] - el[0], wr[1] - el[1]) or 1
+                v = (0, 7) if pr.get("upright") else (-(wr[1] - el[1]) / n * 7, (wr[0] - el[0]) / n * 7)
+                a, b = (wr[0] - v[0], wr[1] - v[1]), (wr[0] + v[0], wr[1] + v[1])
+                dyn.append(f'<g class="db">{ln(a, b, " stroke-width=\"3.5\"")}<circle cx="{a[0]:.1f}" cy="{a[1]:.1f}" r="4"/><circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="4"/></g>')
+        for mid in muscles:
+            m = cat["muscles"].get(mid)
+            if not m:
+                continue
+            for far in ((False,) if m["seg"] == "torso" else (True, False)):
+                P, Q = seg[m["seg"] + ("2" if far else "")]
+                length = math.hypot(Q[0] - P[0], Q[1] - P[1]) or 1
+                d = ((Q[0] - P[0]) / length, (Q[1] - P[1]) / length)
+                off = m["side"] * (6 if m["seg"] == "torso" else 5)
+                nv = (d[1] * off, -d[0] * off)
+                width = (8 if m["seg"] == "torso" else 7) if m["side"] else 11
+                a = (P[0] + d[0] * length * m["a"] + nv[0], P[1] + d[1] * length * m["a"] + nv[1])
+                b = (P[0] + d[0] * length * m["b"] + nv[0], P[1] + d[1] * length * m["b"] + nv[1])
+                mus["far" if far else "near"].append(ln(a, b, f' stroke-width="{width}"'))
+        far_b = "".join(ln(*seg[n], ' stroke-width="5"') for n in ("uarm2", "farm2", "thigh2", "shin2", "foot2"))
+        near_b = "".join(ln(*seg[n], f' stroke-width="{7 if n == "torso" else 5}"') for n in ("thigh", "shin", "foot", "torso", "neck", "uarm", "farm"))
+        svg = (f'<svg viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" class="fig-svg" role="img" aria-label="{H.escape(fig["name"])}">'
+               f'<g class="prop">{"".join(props)}</g><g class="mus far">{"".join(mus["far"])}</g><g class="bone far">{far_b}</g>'
+               f'<g class="mus">{"".join(mus["near"])}</g><g class="bone">{near_b}<circle cx="{J["head"][0]:.1f}" cy="{J["head"][1]:.1f}" r="9" class="head"/></g>{"".join(dyn)}</svg>')
+        label = frames[i].get("label") if not fig.get("loop") else None
+        cap = f"<figcaption>{i + 1}. {H.escape(label)}</figcaption>" if label and len(frames) > 1 else ""
+        out.append(f"<figure>{svg}{cap}</figure>")
+    single = fig["frames"][0].get("label") if len(frames) == 1 else fig.get("label")
+    chips = "".join(f'<span class="mchip">{H.escape(cat["muscles"][m]["name"])}</span>' for m in muscles if m in cat["muscles"])
+    return (f'<div class="figbox">{"".join(out)}</div>' + (f'<p class="figlabel">{H.escape(single)}</p>' if single else "")
+            + (f'<p class="lbl">Músculos que trabajan:</p><div class="mchips">{chips}</div>' if chips else ""))
+
+
+def effort_words(n, strength: bool) -> str:
+    n = round(number(n) or 0)
+    if not n:
+        return ""
+    label = "muy fácil" if n <= 2 else "suave" if n <= 4 else "moderado" if n <= 6 else "duro" if n <= 8 else "muy duro" if n == 9 else "máximo"
+    left = 10 - n
+    if strength:
+        tail = ("para con margen, sintiendo que podrías hacer 4 o más" if left >= 4
+                else f"para cuando sientas que podrías hacer {left} más" if left >= 1 else "hasta que no salga ni una más")
+    else:
+        tail = ("podrías ir cantando" if n <= 2 else "puedes charlar con frases largas" if n <= 4 else "puedes hablar con frases cortas"
+                if n <= 6 else "solo te salen unas palabras" if n <= 8 else "no puedes hablar")
+    return f"Esfuerzo {n} de 10 ({label}): {tail}."
+
+
+def _dur(t) -> str:
+    t = int(number(t) or 0)
+    return f"{t // 60} min" if t >= 60 and t % 60 == 0 else f"{t // 60}:{t % 60:02d}" if t > 60 else f"{t} s"
+
+
+def static_html(s: dict) -> str:
+    """La sesión entera en HTML fijo: lo que se ve si el visor no ejecuta JavaScript (p. ej. la app de ChatGPT en el móvil)."""
+    e, cat = H.escape, figures()
+    day = to_date(s.get("date"))
+    when = f"{WEEKDAYS[day.weekday()]}, {day.day} de {MONTHS[day.month - 1]}" if day else ""
+    eff = round(number(s.get("effort")) or 0)
+    chips = [c for c in (when, s.get("place"), effort_words(eff, False).split(":")[0] if eff else "") if c]
+    out = [f'<div class="top"><h1>{e(str(s.get("title") or "Sesión"))}</h1><div class="meta">~{number(s.get("duration_min")) or "?":g} min</div></div>' if number(s.get("duration_min")) else
+           f'<div class="top"><h1>{e(str(s.get("title") or "Sesión"))}</h1></div>',
+           '<section class="card"><div class="tag">' + ("Día de test" if s.get("type") == "test" else "Tu sesión") + "</div>",
+           '<div class="chips">' + "".join(f'<span class="chip">{e(str(c))}</span>' for c in chips) + "</div>"]
+    if s.get("why"):
+        out.append(f'<p class="note">{e(str(s["why"]))}</p>')
+    out.append('<p class="note"><b>Versión sin animaciones.</b> Esta app no muestra la guía interactiva (temporizador, voz y monigote en movimiento). '
+               "Para usarla completa, abre este archivo con el navegador (Safari o Chrome).</p></section>")
+    for b in s.get("blocks") or []:
+        b = b or {}
+        rounds = int(number(b.get("rounds")) or 1)
+        head = e(str(b.get("name") or "Bloque")) + (f" <small>{rounds} rondas</small>" if rounds > 1 else "")
+        out.append(f'<section class="sblk"><h2>{head}</h2>')
+        if b.get("why"):
+            out.append(f'<p class="why">{e(str(b["why"]))}</p>')
+        for ex in b.get("exercises") or []:
+            if not isinstance(ex, dict):
+                continue
+            reps, sets = ex.get("reps"), int(number(ex.get("sets")) or 1)
+            times = f"{rounds} × " if rounds > 1 else f"{sets} × " if sets > 1 else ""
+            if ex.get("test"):
+                unit = describe(ex["test"])[1]
+                amt = f"Test: apunta tu resultado ({ {'ppm': 'pulsaciones por minuto', 'W': 'vatios', 'rep.': 'repeticiones', 's': 'segundos', 'm': 'metros'}.get(unit, unit)})"
+            elif reps not in (None, ""):
+                nums = re.findall(r"\d+(?:[.,]\d+)?", str(reps))
+                big = f"{nums[0]}–{nums[-1]}" if len(nums) >= 2 else nums[0] if nums else str(reps)
+                extra = re.sub(r"\d+(?:[.,]\d+)?(\s*[-–]\s*\d+(?:[.,]\d+)?)?", "", str(reps)).strip()
+                amt = f"{times}{big} repeticiones" + (f" {extra}" if extra else "")
+            elif ex.get("seconds") not in (None, ""):
+                amt = times + (f"{ex['seconds']} s" if re.search(r"\d\s*[-–]\s*\d", str(ex["seconds"])) else _dur(ex["seconds"]))
+            elif ex.get("minutes") not in (None, ""):
+                amt = times + f"{ex['minutes']} min"
+            else:
+                amt = ""
+            bits = [amt] + ([f"con {ex['load']}"] if ex.get("load") else []) + ([f"descanso {_dur(ex['rest_s'])}"] if ex.get("rest_s") else [])
+            out.append(f'<article class="sx"><h3>{e(str(ex.get("name") or "Ejercicio"))}</h3><p class="amt">{e(" · ".join(x for x in bits if x))}</p>')
+            if ex.get("effort"):
+                out.append(f'<p class="note">{e(effort_words(ex["effort"], reps not in (None, "")))}</p>')
+            steps = [str(x) for x in as_list(ex.get("how"))]
+            if steps:
+                out.append("<ol>" + "".join(f"<li>{e(x)}</li>" for x in steps) + "</ol>")
+            if ex.get("notes"):
+                out.append(f'<p class="note">{e(str(ex["notes"]))}</p>')
+            if ex.get("alt"):
+                out.append(f'<p class="note"><b>Si no te sale o te molesta:</b> {e(str(ex["alt"]))}</p>')
+            fid = figure_for(ex, cat)
+            if fid:
+                muscles = [m for m in (as_list(ex.get("muscles")) or cat["figures"][fid].get("muscles") or []) if m in cat["muscles"]]
+                out.append(figure_html(cat, fid, muscles))
+            out.append("</article>")
+        rests = ([f"Entre rondas: descanso {_dur(b['rest_s'])}"] if rounds > 1 and b.get("rest_s") else []) + \
+                ([f"Al acabar el bloque: descanso {_dur(b['rest_after_s'])}"] if b.get("rest_after_s") else [])
+        if rests:
+            out.append(f'<p class="why">{e(" · ".join(rests))}</p>')
+        out.append("</section>")
+    out.append('<p class="note">Al acabar, el coach te preguntará cómo te ha ido: si la hiciste entera, cuánto te costó del 1 al 10, si te dolió algo y tus repeticiones.</p>')
+    return "\n".join(out)
+
+
 # ── visor HTML ──────────────────────────────────────────────────────────────
 def render(path: Path, s: dict) -> Path:
     html = TEMPLATE.read_text(encoding="utf-8")
@@ -426,6 +662,10 @@ def render(path: Path, s: dict) -> Path:
     figs = json.dumps(json.loads(FIGURES.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = re.sub(r'(<script id="figures-data" type="application/json">).*?(</script>)',
                   lambda m: m.group(1) + figs + m.group(2), html, count=1, flags=re.S)
+    html, n = re.subn(r'(<div id="static" class="wrap">).*?(</div><!-- /static -->)',
+                      lambda m: m.group(1) + static_html(s) + m.group(2), html, count=1, flags=re.S)
+    if n != 1:
+        sys.exit(f"{TEMPLATE} no tiene <div id=\"static\">")
     out = path.with_suffix(".html")
     out.write_text(html, encoding="utf-8")
     return out

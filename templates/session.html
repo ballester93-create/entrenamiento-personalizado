@@ -125,13 +125,21 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
 .mchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .mchip { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
 .mchip::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--work); }
+.sblk { display: grid; gap: 8px; }
+.sblk h2 { font-family: var(--display); font-weight: 800; font-size: 1.4rem; margin: 10px 0 0; display: flex; justify-content: space-between; gap: 8px; }
+.sblk h2 small { font-weight: 600; color: var(--muted); font-size: 1rem; }
+.sx { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; }
+.sx h3 { font-family: var(--display); font-weight: 800; font-size: 1.4rem; margin: 0; }
+.sx .amt { margin: 0; font-weight: 600; font-size: 1.05rem; color: var(--work); }
+.sx ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="static" class="wrap"></div><!-- /static -->
+<div class="wrap" id="app" hidden>
   <div class="top">
     <h1 id="title">Sesión</h1>
     <div class="meta" id="clock"></div>
@@ -492,10 +500,11 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       let still = opts.still;
       try { still = still || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* sin preferencia */ }
       if (still || S.length === 1) {
-        S.forEach((s, i) => {
+        const idx = fig.loop ? [0, Math.floor(S.length / 2)] : S.map((_, i) => i);
+        idx.forEach((i) => {
           const fg = document.createElement('figure');
-          drawing(fg, FIG, fig, muscles, vb)(pose(fig, s));
-          if (S.length > 1) { const c = document.createElement('figcaption'); c.textContent = `${i + 1}. ${fig.frames[i].label || ''}`; fg.appendChild(c); }
+          drawing(fg, FIG, fig, muscles, vb)(pose(fig, S[i]));
+          if (idx.length > 1 && !fig.loop) { const c = document.createElement('figcaption'); c.textContent = `${i + 1}. ${fig.frames[i].label || ''}`; fg.appendChild(c); }
           box.appendChild(fg);
         });
         if (opts.label) opts.label.textContent = S.length === 1 ? (fig.frames[0].label || fig.label || '') : (fig.loop ? fig.label || '' : '');
@@ -791,6 +800,10 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   render();
   setInterval(tick, 250);
   if (st.i >= 0 && !st.finishedAt) wake();
+  // Solo si el JavaScript ha llegado hasta aquí sin fallos: si no, se queda la versión fija.
+  const fixed = document.getElementById('static');
+  if (fixed) fixed.remove();
+  $('app').hidden = false;
 })();
 </script>
 </body>

@@ -120,6 +120,7 @@ Cada noche, la rutina de plan prepara la sesión de mañana y comprueba que cabe
 - Los descansos cuentan solos. 10 segundos antes de que acaben te avisa **en voz** de lo que viene, por ejemplo: «Prepárate para la siguiente serie: Dominadas, de 3 a 5 repeticiones». Al final suena un pitido en 3-2-1 y vibra. Puedes sumar o quitar 15 segundos, pausar o saltarlos.
 - **Sonido no** quita pitidos y voz; el aviso sigue apareciendo en pantalla.
 - La pantalla no se apaga mientras entrenas (si tu navegador lo permite).
+- Si la app donde la abres no ejecuta la parte interactiva (por ejemplo, la vista previa de ChatGPT en el móvil), verás una versión fija con todo: ejercicios, pasos, repeticiones, descansos y el monigote en sus posiciones. Para el temporizador y la voz, ábrela con el navegador (Safari o Chrome).
 - Al acabar, la guía te enseña tus repeticiones de cada serie.
 
 ## 6. Cuéntale cómo fue
