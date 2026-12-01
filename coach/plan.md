@@ -1,74 +1,74 @@
-# Plan: la sesión de mañana
+# Plan: tomorrow's session
 
-Se ejecuta a diario con la rutina `rutina plan` (`coach/rutinas.md`) o a mano con `/plan`. Resultado: `sessions/AAAA-MM-DD.yaml` validado y su guía HTML paso a paso.
+Runs every day with the `routine plan` routine (`coach/routines.md`) or by hand with `/plan`. Result: a checked `sessions/YYYY-MM-DD.yaml` and its step-by-step HTML guide.
 
-## 1. Lee
+## 1. Read
 
-`goals`, `athlete`, `material`, `tests.json`, `plan` y las sesiones de las últimas 4 semanas con su feedback. `python3 scripts/coach.py check` da un resumen y los bloqueos.
+`goals`, `athlete`, `material`, `tests.json`, `plan` and the sessions of the last 4 weeks with their feedback. `python3 scripts/coach.py check` gives a summary and what's blocking.
 
-## 2. Bloqueos
+## 2. Blockers
 
-- Perfil incompleto → `/alta`.
-- Cribado con algún sí y sin alta médica → no planifiques; recuerda por qué.
-- Sin resultados de test → la próxima sesión es el test (`type: test`, ver `coach/test.md`).
-- `next_due` vencido → test el próximo día disponible.
+- Incomplete profile → `/onboard`.
+- Screening with any yes and no medical clearance → don't plan; remind them why.
+- No test results → the next session is the test (`type: test`, see `coach/test.md`).
+- `next_due` has passed → test on the next available day.
 
-## 3. Elige el día
+## 3. Choose the day
 
-Por defecto, mañana. Si piden un día concreto, ese.
+Tomorrow by default. If they ask for a specific day, that one.
 
-- Si mañana no es un día disponible (`goals.availability.days`): en modo rutina, termina sin hacer nada; a mano, dilo y planifica el próximo día disponible.
-- Si la sesión de ese día ya existe (por ejemplo, el test que preparó la rutina de test), no la rehagas: valídala, genera la guía y avisa.
-- Si en los 2 días siguientes hay un test, la sesión es suave.
+- If tomorrow isn't an available day (`goals.availability.days`): in routine mode, finish without doing anything; by hand, say so and plan the next available day.
+- If that day's session already exists (for example, the test prepared by the test routine), don't redo it: check it, build the guide and let them know.
+- If there's a test in the next 2 days, the session is easy.
 
-## 4. Bloque (`plan.yaml`)
+## 4. Block (`plan.yaml`)
 
-Si está vacío o ha terminado, crea uno nuevo:
+If it's empty or finished, create a new one:
 
-- 8 semanas (unos 2 meses), con semana suave en la 4 (`deload_weeks: [4]`) y test al final, que coincide con `next_due`.
-- `goal` medible, derivado del objetivo principal y del nivel.
-- `week`: reparte los días disponibles. El objetivo principal se lleva al menos la mitad de las sesiones; los secundarios, el resto. Nada de dos sesiones duras seguidas.
-- `progression`: reglas concretas de cuánto y cuándo se sube.
+- 8 weeks (about 2 months), with an easy week in week 4 (`deload_weeks: [4]`) and a test at the end, matching `next_due`.
+- A measurable `goal`, derived from the main goal and the level.
+- `week`: spread the available days. The main goal gets at least half of the sessions; the secondary goals, the rest. No two hard sessions in a row.
+- `progression`: concrete rules for how much and when things go up.
 
-Pasa el bloque anterior a `history` con su resultado y explícale el nuevo en 3–4 líneas sencillas.
+Move the previous block to `history` with its result and explain the new one in 3–4 plain lines.
 
-## 5. Diseña la sesión
+## 5. Design the session
 
-1. Qué toca según `week`; semana del bloque = semanas desde `start`. ¿Es semana suave?
-2. Ajusta con el feedback reciente (las repeticiones hechas están en `feedback.exercises`):
+1. What's on according to `week`; week of the block = weeks since `start`. Is it an easy week?
+2. Adjust with recent feedback (the reps they did are in `feedback.exercises`):
 
-   | Feedback | Siguiente vez |
+   | Feedback | Next time |
    |---|---|
-   | Esfuerzo real ≥ objetivo + 2, o incompleta por dureza | Repite o baja ~10 % |
-   | Esfuerzo real ≈ objetivo y completa | Aplica la regla de progresión |
-   | Esfuerzo real ≤ objetivo − 2, o repeticiones en el máximo del rango | Progresa algo más (sin pasar de +10 %) |
-   | Dolor 4–5 de 10, o que empeora | Cambia lo que lo provoca y baja la carga en esa zona |
-   | Sesión saltada | Sigue donde se quedó; no dobles |
-   | Notas (sueño, estrés, viaje, ánimo) | Ajusta cantidad y lugar |
+   | Actual effort ≥ target + 2, or not finished because it was too hard | Repeat or lower by ~10 % |
+   | Actual effort ≈ target and finished | Apply the progression rule |
+   | Actual effort ≤ target − 2, or reps at the top of the range | Progress a bit more (no more than +10 %) |
+   | Pain 4–5 out of 10, or getting worse | Change what causes it and lower the load on that area |
+   | Missed session | Carry on where they left off; don't double up |
+   | Notes (sleep, stress, travel, mood) | Adjust the amount and the place |
 
-3. Escribe cada ejercicio para alguien que nunca lo ha hecho (`coach/metodo.md` → "Cómo hablar al atleta"): nombre sencillo, 2–4 pasos en `how`, error típico en `notes`, versión más fácil en `alt` y su monigote: `figure` (el movimiento más parecido de `python3 scripts/coach.py figures`) y `muscles` (los que trabajan).
-4. Aplica el resto de `coach/metodo.md`: calentamiento, cargas concretas, descansos y todo dentro del tiempo disponible.
-5. Escribe `why` en 1–2 frases para el atleta: qué toca y por qué, citando su último feedback. Cada bloque puede llevar su propio `why`.
-6. Guárdala en `sessions/AAAA-MM-DD.yaml` con el formato de `templates/session.yaml`.
+3. Write every exercise for someone who has never done it (`coach/method.md` → "How to talk to the athlete"): plain name, 2–4 steps in `how`, the common mistake in `notes`, an easier version in `alt` and its stick figure: `figure` (the closest movement from `python3 scripts/coach.py figures`) and `muscles` (the ones worked).
+4. Apply the rest of `coach/method.md`: warm-up, concrete loads, rests and everything within the available time.
+5. Write `why` in 1–2 sentences for the athlete: what's on and why, citing their latest feedback. Each block can have its own `why`.
+6. Save it as `sessions/YYYY-MM-DD.yaml` in the format of `templates/session.yaml`.
 
-## 6. Valida
+## 6. Check
 
-`python3 scripts/coach.py check AAAA-MM-DD` hasta que no haya errores. Un aviso solo se acepta si `why` explica por qué; las palabras técnicas se cambian o se explican.
+`python3 scripts/coach.py check YYYY-MM-DD` until there are no errors. A warning is only accepted if `why` explains it; technical words are replaced or explained.
 
-Si no puedes ejecutar código, repasa a mano:
+If you can't run code, go through this by hand:
 
-- [ ] Cribado limpio, o alta médica.
-- [ ] Día disponible y duración ≤ minutos por sesión.
-- [ ] El lugar está en `material.yaml` y todo el material existe allí.
-- [ ] Nada de `health.avoid`, ni que cargue una lesión activa.
-- [ ] Cada ejercicio tiene pasos (`how`), cuánto hacer (`reps`, `seconds`, `minutes` o `test`), versión más fácil si es exigente y monigote (`figure`, `muscles`).
-- [ ] Sin siglas ni jerga, o explicadas entre paréntesis.
-- [ ] Hay calentamiento; el esfuerzo encaja con el nivel, la semana y si es semana suave.
-- [ ] Pesos ≤ +10 % sobre la última vez (o el siguiente disponible).
-- [ ] Carga de 7 días ≤ 1,3 × la media semanal de las 3 semanas anteriores.
+- [ ] Screening clear, or medical clearance.
+- [ ] Available day and duration ≤ minutes per session.
+- [ ] The place is in `material.yaml` and all the equipment is there.
+- [ ] Nothing from `health.avoid`, and nothing loading an active injury.
+- [ ] Every exercise has steps (`how`), how much to do (`reps`, `seconds`, `minutes` or `test`), an easier version if it's demanding, and a stick figure (`figure`, `muscles`).
+- [ ] No acronyms or jargon, or they're explained in brackets.
+- [ ] There's a warm-up; the effort fits the level, the week and whether it's an easy week.
+- [ ] Weights ≤ +10 % over last time (or the next one available).
+- [ ] 7-day load ≤ 1.3 × the weekly average of the previous 3 weeks.
 
-## 7. Entrega
+## 7. Deliver
 
-- `python3 scripts/coach.py render AAAA-MM-DD` genera `sessions/AAAA-MM-DD.html`, una guía que lleva al atleta paso a paso. Si tienes herramienta de artefactos, publícala y da el enlace.
-- Mensaje final en 3 líneas: qué toca, cuánto dura y lo más importante del día. Recuérdale que más tarde le preguntarás cómo fue (rutina de feedback) y que contestará en esa conversación.
-- Si hay remoto: commit y push a `main`.
+- `python3 scripts/coach.py render YYYY-MM-DD` builds `sessions/YYYY-MM-DD.html`, a guide that takes the athlete step by step. If you have an artifact tool, publish it and share the link.
+- Final message in 3 lines: what's on, how long it takes and the most important thing of the day. Remind them that later you'll ask how it went (feedback routine) and that they'll answer in that conversation.
+- If there's a remote: commit and push to `main`.

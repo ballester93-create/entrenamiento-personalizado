@@ -1,20 +1,20 @@
-# Objetivos y tiempo disponible · lo rellena /alta (coach/alta.md)
-# Uno manda (main); los demás acompañan (secondary).
+# Goals and available time · filled in by /onboard (coach/onboarding.md)
+# One leads (main); the others come along (secondary).
 
 main:
-  goal:                 # en tus palabras: "correr 5 km", "perder 5 kg", "moverme sin dolor de espalda"
-  type:                 # resistencia | fuerza | peso | salud | movilidad | deporte
-  target:               # cómo sabremos que lo has conseguido (medible si se puede)
-  deadline:             # AAAA-MM-DD
-  why:                  # por qué te importa
+  goal:                 # in your own words: "run 5 km", "lose 5 kg", "move without back pain"
+  type:                 # endurance | strength | weight | health | mobility | sport
+  target:               # how we'll know you've got there (measurable if possible)
+  deadline:             # YYYY-MM-DD
+  why:                  # why it matters to you
 
 secondary: []
-#  - goal: ganar algo de fuerza
-#    type: fuerza
+#  - goal: get a bit stronger
+#    type: strength
 
 availability:
   days_per_week:
-  days: []              # lun mar mie jue vie sab dom
+  days: []              # mon tue wed thu fri sat sun
   minutes_per_session:
-  time:                 # hora habitual, p. ej. "07:30"
-  notes:                # variaciones: "el domingo tengo 60 min"
+  time:                 # usual time, e.g. "07:30"
+  notes:                # variations: "on Sundays I have 60 min"

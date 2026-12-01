@@ -1,22 +1,22 @@
 {
   "battery": ["resting_hr_bpm", "pull_ups", "pushups", "plank_s", "ftp_w"],
-  "reason": "Objetivo de dominadas y bici: fuerza de tirar y empujar con lo que hay en el parque, potencia en el rodillo y pulso en reposo con su reloj",
+  "reason": "Pull-up and bike goals: pulling and pushing strength with what the park has, power on the smart trainer, and resting heart rate with their watch",
   "next_due": "2026-12-01",
   "level": {
-    "endurance": "intermedio",
-    "strength": "intermedio",
-    "summary": "Buena base de bici; hace 5 dominadas seguidas y le falta fuerza de tirar para su objetivo"
+    "endurance": "intermediate",
+    "strength": "intermediate",
+    "summary": "Good bike base; does 5 pull-ups in a row and needs more pulling strength for their goal"
   },
   "results": [
     {
       "date": "2026-10-04",
       "values": {"resting_hr_bpm": 62, "pull_ups": 3, "pushups": 22, "plank_s": 70, "ftp_w": 228},
-      "notes": "Potencia en bici medida el 06/10 con el test de rampa de la app"
+      "notes": "Bike power measured on 6 October with the app's ramp test"
     },
     {
       "date": "2026-11-15",
       "values": {"resting_hr_bpm": 60, "pull_ups": 5, "pushups": 27, "plank_s": 95},
-      "notes": "El test de bici se hace aparte, el martes 01/12"
+      "notes": "The bike test is done separately, on Tuesday 1 December"
     }
   ]
 }

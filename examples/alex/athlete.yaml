@@ -1,26 +1,26 @@
-# Ejemplo ficticio · ver athlete.yaml en la raíz para la plantilla comentada
+# Fictional example · see athlete.yaml at the root for the commented template
 
-name: Álex
+name: Alex
 
 basics:
   age: 38
   height_cm: 182
-  weight_kg: 96         # hace falta: uno de sus objetivos es bajar de peso
+  weight_kg: 96         # needed: one of the goals is losing weight
   sex:
 
 current_activity:
-  - activity: bici en rodillo
+  - activity: indoor bike trainer
     times_per_week: 2
     minutes: 50
     effort: 6
-  - activity: barras del parque, sin plan
+  - activity: park bars, no plan
     times_per_week: 1
     minutes: 20
     effort: 7
 
 experience:
   level: regular
-  detail: Bici en rodillo desde hace 2 años; dominadas y fondos por su cuenta, sin plan
+  detail: Indoor bike trainer for 2 years; pull-ups and dips on their own, no plan
 
 health:
   screening:

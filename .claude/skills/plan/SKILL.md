@@ -1,8 +1,8 @@
 ---
 name: plan
-description: Planifica la sesión de mañana (o del próximo día de entreno) a partir del perfil, el bloque actual y el feedback reciente; la escribe para alguien sin conocimientos, la valida con scripts/coach.py y genera la guía HTML paso a paso. Úsala a diario (también con la rutina diaria «rutina plan») o cuando pregunten qué toca entrenar.
+description: Plans tomorrow's session (or the next training day) from the profile, the current block and recent feedback; writes it for someone with no training knowledge, checks it with scripts/coach.py and builds the step-by-step HTML guide. Use it daily (also through the daily «routine plan» routine) or when asked what's on for training.
 ---
 
-Lee y sigue `coach/plan.md` de principio a fin. Reglas generales en `AGENTS.md`; método en `coach/metodo.md`.
+Read and follow `coach/plan.md` from start to finish. General rules in `AGENTS.md`; method in `coach/method.md`.
 
-Fecha pedida (si está vacía, mañana): $ARGUMENTS
+Requested date (if empty, tomorrow): $ARGUMENTS

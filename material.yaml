@@ -1,14 +1,14 @@
-# Dónde entrenas y con qué · lo rellena /alta (coach/alta.md)
-# Cada lugar lista su material real como "nombre: detalle". Sin material = solo peso corporal.
-# Un gimnasio equipado se escribe "gimnasio: completo".
+# Where you train and with what · filled in by /onboard (coach/onboarding.md)
+# Each place lists its actual equipment as "name: detail". No equipment = bodyweight only.
+# A fully equipped gym is written "gym: full".
 
-default:                # lugar habitual
+default:                # usual place
 places: {}
-#  casa:
-#    esterilla:
-#    bandas elásticas: ligera, media y fuerte
-#    mancuernas: ajustables de 2 a 12 kg
-#  aire libre:
-#    zapatillas de correr:
-#  gimnasio: completo
+#  home:
+#    mat:
+#    resistance bands: light, medium and heavy
+#    dumbbells: adjustable from 2 to 12 kg
+#  park:
+#    running shoes:
+#  gym: full
 notes:

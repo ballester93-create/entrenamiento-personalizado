@@ -1,85 +1,86 @@
-# Sesión · la escribe /plan como sessions/AAAA-MM-DD.yaml (coach/plan.md)
-# El atleta no sabe nada de entrenamiento: nombres sencillos y pasos claros en cada ejercicio.
-# Validar: python3 scripts/coach.py check AAAA-MM-DD · Guía HTML: python3 scripts/coach.py render AAAA-MM-DD
-# Ojo: un texto que lleve ": " va entre comillas.
+# Session · written by /plan as sessions/YYYY-MM-DD.yaml (coach/plan.md)
+# The athlete knows nothing about training: plain names and clear steps for every exercise.
+# Check: python3 scripts/coach.py check YYYY-MM-DD · HTML guide: python3 scripts/coach.py render YYYY-MM-DD
+# Careful: any text containing ": " goes in quotes.
 
 date: 2026-01-10
-title: Fuerza en casa
-type: entreno              # entreno | test
-place: casa                # un lugar de material.yaml
+title: Strength at home
+type: training             # training | test
+place: home                # a place from material.yaml
 duration_min: 35           # ≤ goals.availability.minutes_per_session
-effort: 6                  # esfuerzo objetivo de la sesión, 1–10 (coach/metodo.md)
+effort: 6                  # target effort for the session, 1–10 (coach/method.md)
 block: {name: Base, week: 2}
+# lang: en-US              # optional: language for the voice and the date
 why: >-
-  Una o dos frases para el atleta: qué toca hoy y por qué.
+  One or two sentences for the athlete: what's on today and why.
 
 blocks:
-  - name: Calentamiento
-    why: Para qué sirve este bloque, en una frase.   # opcional
-    rest_after_s: 30         # opcional: descanso al acabar el bloque
+  - name: Warm-up
+    why: What this block is for, in one sentence.   # optional
+    rest_after_s: 30         # optional: rest after the block
     exercises:
-      - name: Andar a paso vivo
-        minutes: 3           # tiempo fijo → cuenta atrás (seconds o minutes)
+      - name: Brisk walking
+        minutes: 3           # fixed time → countdown (seconds or minutes)
         effort: 3
         how:
-          - Camina rápido, moviendo los brazos.
+          - Walk fast, swinging your arms.
 
-  - name: Fuerza
+  - name: Strength
     exercises:
-      - name: Sentadilla con mancuerna
-        equipment: mancuernas      # material del lugar; sin este campo = sin material
-        sets: 3                    # series seguidas del mismo ejercicio
-        reps: 8-12                 # número o rango; "10 por pierna" también vale
-        load: la mancuerna de 10 kg
+      - name: Squat holding a dumbbell
+        equipment: dumbbells       # equipment at the place; without this field = no equipment
+        sets: 3                    # sets of the same exercise in a row
+        reps: 8-12                 # number or range; "10 per leg" works too
+        load: the 10 kg dumbbell
         effort: 7
-        rest_s: 90                 # descanso entre series
-        how:                       # OBLIGATORIO: 2–4 pasos cortos, en imperativo
-          - De pie, pies a la anchura de los hombros, con la mancuerna pegada al pecho.
-          - Baja como si te sentaras en una silla, con la espalda recta.
-          - Sube empujando el suelo con los talones.
-        notes: Las rodillas siguen la dirección de los pies.   # error típico o aviso
-        figure: squat_goblet       # monigote animado; lista: python3 scripts/coach.py figures
-        muscles: [cuadriceps, gluteos]   # músculos que se iluminan (si falta, los del monigote)
-        alt: Sentarte y levantarte de una silla               # versión más fácil
-        # video: https://…         # opcional; si no hay, la guía enlaza una búsqueda de vídeos
+        rest_s: 90                 # rest between sets
+        how:                       # REQUIRED: 2–4 short steps, as instructions
+          - Stand with your feet shoulder-width apart, holding the dumbbell against your chest.
+          - Sit back as if onto a chair, keeping your back straight.
+          - Stand up by pushing the floor away with your heels.
+        notes: Your knees follow the direction of your feet.   # common mistake or warning
+        figure: squat_goblet       # animated stick figure; list: python3 scripts/coach.py figures
+        muscles: [quads, glutes]   # muscles that light up (if missing, the figure's own)
+        alt: Sit down and stand up from a chair               # easier version
+        # video: https://…         # optional; if missing, the guide links to a video search
 
-  - name: Abdomen
-    rounds: 2                      # ejercicios seguidos y descanso, N veces
-    rest_s: 60                     # descanso entre rondas
-    rest_note: Respira y bebe agua.
+  - name: Abs
+    rounds: 2                      # exercises back to back, then rest, N times
+    rest_s: 60                     # rest between rounds
+    rest_note: Breathe and drink some water.
     exercises:
-      - name: Plancha
+      - name: Plank
         seconds: 30
         figure: plank
         how:
-          - Apoya los antebrazos y las puntas de los pies; el cuerpo recto como una tabla.
-          - Aprieta el abdomen y respira.
-        alt: Plancha con las rodillas apoyadas
-      - name: Puente de glúteo
+          - Rest on your forearms and toes; body straight like a board.
+          - Squeeze your abs and breathe.
+        alt: Plank on your knees
+      - name: Glute bridge
         reps: 12
         how:
-          - Túmbate boca arriba con las rodillas dobladas y los pies apoyados.
-          - Sube la cadera apretando los glúteos y baja despacio.
+          - Lie on your back with your knees bent and your feet flat.
+          - Lift your hips by squeezing your glutes and lower slowly.
 
-  - name: Vuelta a la calma
+  - name: Cool-down
     exercises:
-      - name: Andar suave
-        minutes: 2-5               # rango → cronómetro; acaba cuando el atleta pulsa
+      - name: Easy walking
+        minutes: 2-5               # range → stopwatch; ends when the athlete taps
         how:
-          - Camina despacio hasta que la respiración vuelva a la normalidad.
+          - Walk slowly until your breathing is back to normal.
 
-# Día de test (type: test): cada test es un ejercicio con su id de coach/test.md.
-#      - name: Flexiones seguidas
-#        test: pushups              # la guía pide el resultado y lo añade a test_results
-#        seconds: 30                # opcional: cuenta atrás que inicia el atleta
-#        stopwatch: true            # opcional: cronómetro (p. ej. plancha)
+# Test day (type: test): each test is an exercise with its id from coach/test.md.
+#      - name: Push-ups in a row
+#        test: pushups              # the guide asks for the result and shows it at the end
+#        seconds: 30                # optional: countdown the athlete starts
+#        stopwatch: true            # optional: stopwatch (e.g. plank)
 #        how: [...]
 
-feedback:                  # lo rellena /feedback con el resumen de la guía
-#  done: completa           # completa | parcial | no
-#  effort: 6                # cuánto le costó, 1–10
+feedback:                  # filled in by /feedback with what the athlete says
+#  done: complete           # complete | partial | no
+#  effort: 6                # how hard it was, 1–10
 #  minutes: 38
-#  pain: {where: zona lumbar, score: 2, worse_during: false}   # o null
-#  exercises:               # repeticiones hechas en cada serie o ronda
-#    - {name: Sentadilla con mancuerna, reps: [12, 11, 10]}
-#  notes: lo que contó, por texto o por voz
+#  pain: {where: lower back, score: 2, worse_during: false}   # or null
+#  exercises:               # reps done in each set or round
+#    - {name: Squat holding a dumbbell, reps: [12, 11, 10]}
+#  notes: what they said, by text or voice
