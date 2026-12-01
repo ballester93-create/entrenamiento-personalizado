@@ -1,123 +1,123 @@
 # Tests
 
-Fijan el nivel inicial y miden el progreso cada 8 semanas (unos 2 meses), al final de cada bloque. Todos los resultados se guardan en `tests.json`, uno detrás de otro, para ver la evolución.
+They set the starting level and measure progress every 8 weeks (about 2 months), at the end of each block. Every result is saved in `tests.json`, one after another, to see how things change.
 
-## 0. Modo rutina (`rutina test`, cada semana)
+## 0. Routine mode (`routine test`, every week)
 
-- Actúa solo si `tests.json` no tiene resultados o si `next_due` cae en los próximos 7 días. Si no, termina sin mensaje.
-- Si ya hay una sesión de test preparada para los próximos días, no hagas nada.
-- Elige el día: el primer día disponible a partir de mañana y de `next_due`.
-- Si no hay batería, elígela (paso 1). Escribe la sesión de test de ese día (paso 3), valídala y genera la guía.
-- Avisa en 2–3 líneas: qué día es el test, que llegue descansado y qué necesita tener a mano.
-- Los resultados llegan ese día con la rutina de feedback, que los añade a `tests.json`.
+- Only act if `tests.json` has no results or `next_due` falls within the next 7 days. Otherwise, finish without a message.
+- If a test session is already prepared for the coming days, do nothing.
+- Choose the day: the first available day from tomorrow and from `next_due`.
+- If there's no battery, choose it (step 1). Write that day's test session (step 3), check it and build the guide.
+- Let them know in 2–3 lines: which day the test is, that they should arrive rested and what they need to have at hand.
+- The results arrive that day through the feedback routine, which adds them to `tests.json`.
 
-## 1. Elige la batería
+## 1. Choose the battery
 
-3–5 tests, 40 minutos como mucho, con su material y seguros para sus limitaciones. Siempre los mismos, para poder comparar: 1 de resistencia, 1–3 de fuerza y el pulso en reposo si tiene reloj o sabe tomárselo.
+3–5 tests, 40 minutes at most, with their equipment and safe for their limitations. Always the same ones, so they can be compared: 1 endurance, 1–3 strength, and resting heart rate if they have a watch or know how to take it.
 
-| Perfil u objetivo | Resistencia | Fuerza |
+| Profile or goal | Endurance | Strength |
 |---|---|---|
-| Sedentario, > 65 años o dolor de espalda | 12 min andando + pulso en reposo | Silla 30 s, flexiones en pared o con rodillas, plancha si no duele |
-| Correr | 12 min (andar, trotar o correr) + pulso en reposo | Flexiones, silla 30 s o plancha |
-| Bici que mide la potencia | Potencia en bici + pulso en reposo | Plancha, flexiones |
-| Barras de parque o gimnasio, con algo de experiencia | Pulso en reposo (+ 12 min o potencia si hay objetivo de resistencia) | Dominadas, flexiones, plancha; peso máximo de 2–3 ejercicios si usa pesas |
-| Perder peso | 12 min + pulso en reposo | Flexiones, silla 30 s, plancha; + peso y cintura |
-| Fuerza en casa, principiante | Pulso en reposo | Flexiones, silla 30 s, plancha |
+| Sedentary, > 65 or back pain | 12 min walking + resting heart rate | Chair stands 30 s, wall or knee push-ups, plank if it doesn't hurt |
+| Running | 12 min (walking, jogging or running) + resting heart rate | Push-ups, chair stands 30 s or plank |
+| A bike that measures power | Bike power + resting heart rate | Plank, push-ups |
+| Park or gym bars, with some experience | Resting heart rate (+ 12 min or bike power if there's an endurance goal) | Pull-ups, push-ups, plank; max weight in 2–3 exercises if they use weights |
+| Losing weight | 12 min + resting heart rate | Push-ups, chair stands 30 s, plank; + weight and waist |
+| Strength at home, beginner | Resting heart rate | Push-ups, chair stands 30 s, plank |
 
-Guarda los ids en `battery` y el porqué en `reason`.
+Save the ids in `battery` and the reason in `reason`.
 
-## 2. Catálogo
+## 2. Catalogue
 
-El id es la clave en `tests.json` y lleva la unidad en el nombre. Los pasos numerados van tal cual en `how`, para que el atleta los siga sin saber nada. Las notas son para ti.
+The id is the key in `tests.json` and has the unit in its name. The numbered steps go into `how` as written, so the athlete can follow them knowing nothing. The notes are for you.
 
-**Pulso en reposo · `resting_hr_bpm` · pulsaciones por minuto**
-1. Al despertar, sin levantarte, quédate tumbado un minuto.
-2. Mira el pulso en el reloj, o pon dos dedos en la muñeca (por el lado del pulgar) y cuenta los latidos durante 60 segundos.
-3. Hazlo 3 mañanas seguidas y apunta la media.
+**Resting heart rate · `resting_hr_bpm` · beats per minute**
+1. When you wake up, before getting up, stay lying down for a minute.
+2. Check your pulse on your watch, or put two fingers on your wrist (thumb side) and count the beats for 60 seconds.
+3. Do it 3 mornings in a row and write down the average.
 
-Notas: baja cuando mejora la forma. Un día cualquiera, 7 o más por encima de su media indica cansancio o enfermedad.
+Notes: it drops as fitness improves. On any given day, 7 or more above their average means tiredness or illness.
 
-**12 minutos · `cooper_m` · metros**
-1. Calienta 10 minutos andando y trotando suave.
-2. En un sitio llano y medido (pista, circuito, o con el móvil o el reloj midiendo), recorre la máxima distancia que puedas en 12 minutos, andando rápido, trotando o mezclando.
-3. Apunta los metros.
+**12 minutes · `cooper_m` · meters**
+1. Warm up for 10 minutes walking and jogging gently.
+2. On a flat, measured route (a track, a circuit, or with your phone or watch measuring), cover as much distance as you can in 12 minutes, walking briskly, jogging or mixing both.
+3. Write down the meters.
 
-Notas: en la sesión, `minutes: 12`. Esfuerzo 8–9: solo con el cribado limpio. Anota en `notes` si fue andando, trotando o mixto.
+Notes: in the session, `minutes: 12`. Effort 8–9: only with a clear screening. Note in `notes` whether it was walking, jogging or mixed.
 
-**Potencia en bici · `ftp_w` · vatios** (solo con bici o rodillo que mida la potencia)
-1. Abre el test de rampa (o el de 20 minutos) en la app de tu rodillo o tu ciclocomputador.
-2. Sigue la app: empieza suave y va subiendo. Pedalea hasta que no puedas mantener el ritmo.
-3. Apunta el valor de FTP (la potencia que aguantarías una hora) que te da la app.
+**Bike power · `ftp_w` · watts** (only with a bike or smart trainer that measures power)
+1. Open the ramp test (or the 20-minute test) in your trainer's or bike computer's app.
+2. Follow the app: it starts easy and keeps going up. Pedal until you can't keep the pace.
+3. Write down the FTP value (the power you could hold for an hour) that the app gives you.
 
-Notas: sin app, FTP ≈ 75 % del mejor minuto de una rampa, o 95 % de la media de 20 minutos a tope.
+Notes: without an app, FTP ≈ 75 % of the best minute of a ramp, or 95 % of the average of 20 minutes flat out.
 
-**Flexiones · `pushups`, `pushups_knees`, `pushups_wall` · repeticiones**
-1. Manos algo más abiertas que los hombros y cuerpo recto de la cabeza a los pies (o con las rodillas apoyadas, o con las manos en la pared).
-2. Baja hasta que el pecho quede a un puño del suelo (o de la pared) y sube.
-3. Haz todas las que puedas seguidas, bien hechas, sin pararte más de 2 segundos.
+**Push-ups · `pushups`, `pushups_knees`, `pushups_wall` · reps**
+1. Hands slightly wider than your shoulders and body straight from head to feet (or with your knees down, or with your hands on a wall).
+2. Lower until your chest is a fist away from the floor (or the wall) and push back up.
+3. Do as many as you can in a row, done well, without stopping for more than 2 seconds.
 
-Notas: usa la versión más difícil que le permita hacer al menos 5.
+Notes: use the hardest version that lets them do at least 5.
 
-**Dominadas · `pull_ups` · repeticiones**
-1. Cuélgate de la barra con las palmas hacia delante, las manos a la anchura de los hombros y los brazos estirados.
-2. Tira hasta que la barbilla pase la barra, sin balancearte ni dar patadas.
-3. Baja hasta estirar los brazos del todo. Cuenta todas las que salgan así, seguidas.
+**Pull-ups · `pull_ups` · reps**
+1. Hang from the bar with your palms facing forward, hands shoulder-width apart and arms straight.
+2. Pull until your chin passes the bar, without swinging or kicking.
+3. Lower until your arms are fully straight. Count every one you get like that, in a row.
 
-Notas: si no sale ninguna, usa `dead_hang_s`: segundos colgado con los brazos estirados (`stopwatch: true`).
+Notes: if they can't do any, use `dead_hang_s`: seconds hanging with straight arms (`stopwatch: true`).
 
-**Silla 30 segundos · `chair_stand_30s` · repeticiones**
-1. Pon una silla contra la pared y siéntate con los brazos cruzados sobre el pecho.
-2. Cuando empiece la cuenta atrás, levántate del todo y vuelve a sentarte, tantas veces como puedas.
-3. Apunta cuántas veces te levantaste.
+**Chair stands 30 seconds · `chair_stand_30s` · reps**
+1. Put a chair against a wall and sit with your arms crossed over your chest.
+2. When the countdown starts, stand all the way up and sit back down, as many times as you can.
+3. Write down how many times you stood up.
 
-Notas: en la sesión, `seconds: 30`. Por debajo de 12 en mayores de 60, la fuerza de piernas es prioritaria.
+Notes: in the session, `seconds: 30`. Below 12 in people over 60, leg strength is the priority.
 
-**Plancha · `plank_s` · segundos**
-1. Apoya los antebrazos y las puntas de los pies; el cuerpo recto como una tabla.
-2. Pulsa el cronómetro y aguanta apretando el abdomen.
-3. Para cuando la cadera se caiga o suba, o si te molesta la espalda. Como mucho, 2 minutos.
+**Plank · `plank_s` · seconds**
+1. Rest on your forearms and toes; body straight like a board.
+2. Start the stopwatch and hold, squeezing your abs.
+3. Stop when your hips drop or rise, or if your back bothers you. 2 minutes at most.
 
-Notas: en la sesión, `stopwatch: true`; el visor guarda los segundos al pulsar Parar.
+Notes: in the session, `stopwatch: true`; the guide saves the seconds when they tap Stop.
 
-**Peso máximo estimado · `rm1_<ejercicio>_kg` · kg** (p. ej. `rm1_sentadilla_kg`; solo con experiencia en pesas y sin dolor)
-1. Calienta con 2–3 series ligeras del ejercicio.
-2. Ve subiendo de peso hasta uno con el que solo puedas hacer 3–6 repeticiones bien hechas.
-3. Apunta el peso y las repeticiones.
+**Estimated max weight · `rm1_<exercise>_kg` · kg** (e.g. `rm1_squat_kg`; only with experience with weights and no pain)
+1. Warm up with 2–3 light sets of the exercise.
+2. Go up in weight until you reach one you can only lift 3–6 times with good form.
+3. Write down the weight and the reps.
 
-Notas: peso máximo ≈ peso × (1 + repeticiones / 30). Guarda el resultado calculado.
+Notes: max weight ≈ weight × (1 + reps / 30). Save the calculated result.
 
-**Peso y cintura · `weight_kg`, `waist_cm`** (solo si el objetivo es de peso)
-1. Peso: 3 mañanas seguidas, en ayunas y después de ir al baño. Apunta la media.
-2. Cintura: cinta métrica a la altura del ombligo, después de soltar el aire.
+**Weight and waist · `weight_kg`, `waist_cm`** (only if the goal is about weight)
+1. Weight: 3 mornings in a row, before eating and after going to the toilet. Write down the average.
+2. Waist: tape measure at the level of your belly button, after breathing out.
 
-## 3. Día de test
+## 3. Test day
 
-- Sustituye a una sesión. Que llegue descansado: nada duro en las 48 h previas.
-- Orden: calentamiento de 10 min → fuerza (3 min de descanso entre tests) → resistencia al final, o en otro día.
-- Es una sesión `type: test`. Cada test es un ejercicio con `test: <id>`, sus pasos en `how` y, si hace falta, `seconds`/`minutes` (cuenta atrás que inicia el atleta) o `stopwatch: true` (cronómetro). La guía le pide el resultado de cada uno y se lo enseña al final, para que te lo diga en el feedback.
-- Antes de empezar, explícale la escala de esfuerzo con palabras (`coach/metodo.md`).
+- It replaces a session. They should arrive rested: nothing hard in the 48 h before.
+- Order: 10 min warm-up → strength (3 min rest between tests) → endurance last, or on another day.
+- It's a `type: test` session. Each test is an exercise with `test: <id>`, its steps in `how` and, if needed, `seconds`/`minutes` (a countdown the athlete starts) or `stopwatch: true`. The guide asks them for each result and shows it at the end, so they can tell you in the feedback.
+- Before starting, explain the effort scale in words (`coach/method.md`).
 
-## 4. Guarda y enseña el progreso
+## 4. Save and show the progress
 
-1. Añade una entrada al final de `results` en `tests.json`. Nunca borres ni cambies las anteriores.
-2. Ejecuta `python3 scripts/coach.py progress` (o calcula la tabla a mano) y enséñasela con una frase: "de 3 a 5 dominadas en 6 semanas".
-3. Actualiza `level`. Es orientativo, para elegir el punto de partida:
-   - **principiante**: no trota 10 min seguidos, hace menos de 10 flexiones con rodillas o nunca ha entrenado con constancia;
-   - **intermedio**: trota 20–30 min seguidos, hace 10–25 flexiones en el suelo, entrena con regularidad;
-   - **avanzado**: entrena con un plan desde hace más de 2 años y supera claramente lo anterior.
-4. Pon `next_due` 8 semanas después del test (unos 2 meses).
-5. Cuéntale en 3 líneas cómo va y qué cambia en el plan.
+1. Add an entry at the end of `results` in `tests.json`. Never delete or change the earlier ones.
+2. Run `python3 scripts/coach.py progress` (or work out the table by hand) and show it with one sentence: "from 3 to 5 pull-ups in 6 weeks".
+3. Update `level`. It's only a guide, to choose the starting point:
+   - **beginner**: can't jog 10 min non-stop, does fewer than 10 knee push-ups, or has never trained consistently;
+   - **intermediate**: jogs 20–30 min non-stop, does 10–25 push-ups on the floor, trains regularly;
+   - **advanced**: has trained with a plan for more than 2 years and clearly beats the above.
+4. Set `next_due` 8 weeks after the test (about 2 months).
+5. Tell them in 3 lines how it's going and what changes in the plan.
 
-## Formato de `tests.json`
+## `tests.json` format
 
 ```json
 {
   "battery": ["resting_hr_bpm", "pushups", "plank_s"],
-  "reason": "por qué estos tests para este atleta",
+  "reason": "why these tests for this athlete",
   "next_due": "2027-01-10",
-  "level": {"endurance": "principiante", "strength": "principiante", "summary": "desde dónde empieza, en una línea"},
+  "level": {"endurance": "beginner", "strength": "beginner", "summary": "where they start from, in one line"},
   "results": [
-    {"date": "2026-11-15", "values": {"resting_hr_bpm": 68, "pushups": 11, "plank_s": 40}, "notes": "flexiones con rodillas"},
+    {"date": "2026-11-15", "values": {"resting_hr_bpm": 68, "pushups": 11, "plank_s": 40}, "notes": "knee push-ups"},
     {"date": "2027-01-10", "values": {"resting_hr_bpm": 65, "pushups": 15, "plank_s": 55}, "notes": ""}
   ]
 }

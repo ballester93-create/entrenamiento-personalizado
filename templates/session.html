@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sesión de entrenamiento</title>
+<title>Training session</title>
 <!--
-  Visor paso a paso de una sesión. scripts/coach.py render sustituye el JSON de <script id="session-data">.
+  Step-by-step guide for one session. scripts/coach.py render fills in <script id="session-data">, the stick figures and the fixed version.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-/* Una columna tipo app de bolsillo: barra de progreso, tarjeta del paso actual con el reloj grande, controles y el plan completo debajo. */
+/* One column like a pocket app: progress bar, card for the current step with a big clock, controls, and the full plan below. */
 :root {
   --bg: #e9ece8; --surface: #f7f8f5; --ink: #161a1c; --muted: #5b6460; --line: #cfd5cf;
   --work: #d9481f; --rest: #1f6f8b; --rest-soft: #d4e6ec; --ok: #2c7a4b;
@@ -141,7 +141,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
 <div id="static" class="wrap"></div><!-- /static -->
 <div class="wrap" id="app" hidden>
   <div class="top">
-    <h1 id="title">Sesión</h1>
+    <h1 id="title">Session</h1>
     <div class="meta" id="clock"></div>
   </div>
   <div class="bar" aria-hidden="true"><i id="prog"></i></div>
@@ -150,17 +150,17 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   <section class="card" id="card"></section>
 
   <div class="row" id="nav" hidden>
-    <button class="ghost" id="btnPrev" type="button">← Atrás</button>
-    <button class="ghost" id="btnSound" type="button">Sonido sí</button>
-    <button class="ghost" id="btnEnd" type="button">Acabar</button>
-    <button class="ghost" id="btnReset" type="button">Reiniciar</button>
+    <button class="ghost" id="btnPrev" type="button">← Back</button>
+    <button class="ghost" id="btnSound" type="button">Sound on</button>
+    <button class="ghost" id="btnEnd" type="button">Finish</button>
+    <button class="ghost" id="btnReset" type="button">Restart</button>
   </div>
 
   <div class="plan" id="plan"></div>
 </div>
 
 <script id="figures-data" type="application/json">{}</script>
-<script id="session-data" type="application/json">{"date":"2026-01-10","title":"Ejemplo","place":"casa","duration_min":10,"effort":5,"why":"Plantilla de ejemplo. Genera la tuya con: python3 scripts/coach.py render AAAA-MM-DD","blocks":[{"name":"Calentamiento","exercises":[{"name":"Andar a paso vivo","seconds":60,"effort":3,"how":["Camina rápido moviendo los brazos."]}]},{"name":"Fuerza","rounds":2,"rest_s":30,"exercises":[{"name":"Sentarte y levantarte de una silla","reps":"8-10","effort":6,"how":["Siéntate en el borde de una silla con los pies apoyados.","Levántate del todo empujando el suelo con los talones.","Vuelve a sentarte despacio."]}]}]}</script>
+<script id="session-data" type="application/json">{"date":"2026-01-10","title":"Example","place":"home","duration_min":10,"effort":5,"why":"Example template. Make yours with: python3 scripts/coach.py render YYYY-MM-DD","blocks":[{"name":"Warm-up","exercises":[{"name":"Brisk walking","seconds":60,"effort":3,"how":["Walk fast, swinging your arms."]}]},{"name":"Strength","rounds":2,"rest_s":30,"exercises":[{"name":"Sit-to-stand from a chair","reps":"8-10","effort":6,"how":["Sit on the edge of a chair with your feet flat.","Stand all the way up, pushing the floor away with your heels.","Sit back down slowly."]}]}]}</script>
 <script>
 (function () {
   'use strict';
@@ -176,18 +176,18 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   const list = (v) => (Array.isArray(v) ? v : v != null && v !== '' ? [v] : []).map(String);
   const isRange = (v) => /\d\s*[-–]\s*\d/.test(String(v));
 
-  // ---------- El esfuerzo, en palabras (el atleta no conoce escalas técnicas) ----------
-  const LABEL = (n) => (n <= 2 ? 'muy fácil' : n <= 4 ? 'suave' : n <= 6 ? 'moderado' : n <= 8 ? 'duro' : n === 9 ? 'muy duro' : 'máximo');
-  const TALK = (n) => (n <= 2 ? 'podrías ir cantando' : n <= 4 ? 'puedes charlar con frases largas' : n <= 6 ? 'puedes hablar con frases cortas' : n <= 8 ? 'solo te salen unas palabras' : 'no puedes hablar');
-  const LEFT = (n) => { const l = 10 - n; return l >= 4 ? 'para con margen, sintiendo que podrías hacer 4 o más' : l >= 1 ? `para cuando sientas que podrías hacer ${l} más` : 'hasta que no salga ni una más'; };
-  const effortTxt = (n, strength) => { n = Math.round(num(n)); return n ? `Esfuerzo ${n} de 10 (${LABEL(n)}): ${strength ? LEFT(n) : TALK(n)}.` : ''; };
-  const UNIT = (id) => (/_bpm$/.test(id) ? 'pulsaciones por minuto' : /_m$/.test(id) ? 'metros' : /_w$/.test(id) ? 'vatios' : /_s$/.test(id) ? 'segundos' : /_kg$/.test(id) ? 'kg' : /_cm$/.test(id) ? 'cm' : 'repeticiones');
+  // ---------- Effort in words (the athlete knows no technical scales) ----------
+  const LABEL = (n) => (n <= 2 ? 'very easy' : n <= 4 ? 'easy' : n <= 6 ? 'moderate' : n <= 8 ? 'hard' : n === 9 ? 'very hard' : 'all-out');
+  const TALK = (n) => (n <= 2 ? 'you could sing' : n <= 4 ? 'you can chat in full sentences' : n <= 6 ? 'you can talk in short sentences' : n <= 8 ? 'you can only say a few words' : 'you can\'t talk');
+  const LEFT = (n) => { const l = 10 - n; return l >= 4 ? 'stop with plenty left, feeling you could do 4 or more' : l >= 1 ? `stop when you feel you could do ${l} more` : 'until you can\'t do another one'; };
+  const effortTxt = (n, strength) => { n = Math.round(num(n)); return n ? `Effort ${n} out of 10 (${LABEL(n)}): ${strength ? LEFT(n) : TALK(n)}.` : ''; };
+  const UNIT = (id) => (/_bpm$/.test(id) ? 'beats per minute' : /_m$/.test(id) ? 'meters' : /_w$/.test(id) ? 'watts' : /_s$/.test(id) ? 'seconds' : /_kg$/.test(id) ? 'kg' : /_cm$/.test(id) ? 'cm' : 'reps');
 
-  // ---------- Pasos: cada serie, ronda, test o descanso es un paso ----------
+  // ---------- Steps: every set, round, test or rest is one step ----------
   const blocks = (D.blocks || []).map((b) => b || {});
   const B = [], S = [];
   function step(e, b, ei, pos) {
-    const s = Object.assign({ b, ei, e, name: e.name || 'Ejercicio' }, pos);
+    const s = Object.assign({ b, ei, e, name: e.name || 'Exercise' }, pos);
     if (e.test) return Object.assign(s, { type: 'test', t: num(e.seconds) + num(e.minutes) * 60, stopwatch: !!e.stopwatch });
     if (e.reps != null && e.reps !== '') return Object.assign(s, { type: 'reps', log: e.log != null ? !!e.log : !!(pos.round || pos.set) });
     const v = e.seconds != null ? e.seconds : e.minutes;
@@ -201,9 +201,9 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   blocks.forEach((b, bi) => {
     const rounds = Math.max(1, parseInt(b.rounds, 10) || 1);
     const exs = (b.exercises || []).filter(Boolean);
-    const note = b.rest_note || 'Respira, bebe agua y prepárate.';
+    const note = b.rest_note || 'Breathe, drink some water and get ready.';
     const rest = (t, pos, txt) => { t = num(t); if (t > 0) S.push(Object.assign({ b: bi, type: 'rest', t, note: txt || note }, pos)); };
-    B.push({ title: b.name || `Bloque ${bi + 1}`, why: b.why || '', rounds });
+    B.push({ title: b.name || `Block ${bi + 1}`, why: b.why || '', rounds });
     for (let r = 1; r <= rounds; r++) {
       exs.forEach((e, ei) => {
         const sets = rounds > 1 ? 1 : Math.max(1, parseInt(e.sets, 10) || 1);
@@ -217,23 +217,23 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       if (r < rounds) rest(b.rest_s, { round: r, rounds });
     }
     const nb = blocks[bi + 1];
-    rest(b.rest_after_s, {}, nb ? `Ahora viene: ${nb.name || 'el siguiente bloque'}.` : note);
+    rest(b.rest_after_s, {}, nb ? `Up next: ${nb.name || 'the next block'}.` : note);
   });
   const est = S.reduce((a, s) => a + (s.type === 'timed' || s.type === 'rest' ? s.t : s.type === 'reps' ? 15 + 3 * (num(s.e.reps) || 10) : s.type === 'test' ? (s.t || 60) + 30 : 0), 0);
   const opens = S.filter((s) => s.type === 'open' && s.label).map((s) => s.label);
   const planned = Math.round(num(D.duration_min)) || Math.max(1, Math.round(est / 60));
   const estTxt = `~${planned} min`;
-  $('title').textContent = D.title || 'Sesión';
-  document.title = (D.title || 'Sesión') + (D.date ? ' · ' + D.date : '');
+  $('title').textContent = D.title || 'Session';
+  document.title = (D.title || 'Session') + (D.date ? ' · ' + D.date : '');
 
-  // ---------- Estado (si el navegador no deja guardarlo, funciona igual) ----------
-  const KEY = `entrenamiento:${D.date || ''}:${D.title || ''}`;
+  // ---------- State (if the browser does not allow storing it, everything still works) ----------
+  const KEY = `training:${D.date || ''}:${D.title || ''}`;
   const fresh = () => ({ i: -1, startedAt: 0, endAt: 0, pausedLeft: 0, openStart: 0, swStart: 0, testEnded: -1, prepSaid: -1, early: false, figOpen: false, log: {}, tests: {}, sound: true, finishedAt: 0 });
   let st = fresh();
-  try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* sin almacenamiento */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* sin almacenamiento */ } };
+  try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) { /* no storage */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* no storage */ } };
 
-  // ---------- Sonido, vibración y pantalla encendida ----------
+  // ---------- Sound, vibration and screen kept on ----------
   let ac = null;
   function audioOn() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } voiceOn(); }
   function beep(freq, len, vol) {
@@ -243,31 +243,31 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       o.type = 'square'; o.frequency.value = freq;
       g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + 0.02);
-    } catch (e) { /* sin audio */ }
+    } catch (e) { /* no audio */ }
   }
-  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* sin vibración */ } };
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* no vibration */ } };
 
-  // ---------- Voz: aviso 10 s antes de acabar cada descanso ----------
+  // ---------- Voice: heads-up 10 s before each rest ends ----------
   const PREP_AT = 10;
   const synth = window.speechSynthesis;
   let voice = null, voiceReady = false;
   function pickVoice() {
     try {
-      const lang = (D.lang || 'es-ES').toLowerCase(), vs = synth.getVoices();
+      const lang = (D.lang || 'en-US').toLowerCase(), vs = synth.getVoices();
       voice = vs.find((v) => v.lang.toLowerCase() === lang) || vs.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
     } catch (e) { voice = null; }
   }
-  if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { /* sin evento */ } }
-  // Algunos móviles solo dejan hablar si la primera frase sale de un toque del usuario.
-  function voiceOn() { if (!synth || voiceReady) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); voiceReady = true; } catch (e) { /* sin voz */ } }
+  if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { /* no event */ } }
+  // Some phones only allow speech if the first utterance comes from a user tap.
+  function voiceOn() { if (!synth || voiceReady) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); voiceReady = true; } catch (e) { /* no voice */ } }
   function say(text) {
     if (!st.sound || !synth) return;
     try {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = D.lang || 'es-ES'; if (voice) u.voice = voice;
+      u.lang = D.lang || 'en-US'; if (voice) u.voice = voice;
       synth.speak(u);
-    } catch (e) { /* sin voz */ }
+    } catch (e) { /* no voice */ }
   }
   function announce() {
     st.prepSaid = st.i; save();
@@ -278,10 +278,10 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     say(prepText(n));
   }
   let lock = null;
-  async function wake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) { /* sin bloqueo */ } }
+  async function wake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) { /* no wake lock */ } }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.i >= 0 && !st.finishedAt) wake(); });
 
-  // ---------- Flujo ----------
+  // ---------- Flow ----------
   let lastSec = null;
   function enter(i) {
     st.i = i; st.endAt = 0; st.pausedLeft = 0; st.swStart = 0; st.testEnded = -1; st.prepSaid = -1;
@@ -289,7 +289,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     if (s && (s.type === 'timed' || s.type === 'rest')) st.endAt = Date.now() + s.t * 1000;
     if (s && s.type === 'open') st.openStart = Date.now();
     if (s && s.type === 'reps' && s.log && st.log[i] == null) { const n = nums(s.e.reps); st.log[i] = n.length ? Math.round((Math.min(...n) + Math.max(...n)) / 2) : 0; }
-    $('live').textContent = s ? (s.type === 'rest' ? 'Descanso' : s.name) : '';
+    $('live').textContent = s ? (s.type === 'rest' ? 'Rest' : s.name) : '';
     lastSec = null; save(); render();
   }
   function next() {
@@ -298,7 +298,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       enter(st.i + 1);
     } else finish();
   }
-  function finish() { st.finishedAt = Date.now(); st.endAt = 0; save(); try { if (lock) lock.release(); } catch (e) { /* nada */ } render(); }
+  function finish() { st.finishedAt = Date.now(); st.endAt = 0; save(); try { if (lock) lock.release(); } catch (e) { /* nothing */ } render(); }
   function start() { audioOn(); beep(660, 0.15); wake(); const snd = st.sound, fo = st.figOpen; st = fresh(); st.sound = snd; st.figOpen = fo; st.startedAt = Date.now(); enter(0); }
 
   function tick() {
@@ -322,16 +322,16 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   function renderClock() {
     const c = $('clock');
     if (!st.startedAt) c.textContent = estTxt;
-    else c.textContent = (st.finishedAt ? 'Total ' : 'Llevas ') + fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000);
+    else c.textContent = (st.finishedAt ? 'Total ' : 'Elapsed ') + fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000);
   }
 
 
-  // ---------- Monigote: técnica y músculos (datos en templates/figures.json) ----------
-  /* MONIGOTE-INICIO */
-  const Monigote = (() => {
+  // ---------- Stick figure: technique and muscles (data in templates/figures.json) ----------
+  /* STICKMAN-START */
+  const Stickman = (() => {
     const L = { torso: 50, neck: 7, head: 9, uarm: 27, farm: 25, thigh: 38, shin: 36, foot: 12 };
     const ANG = ['torso', 'neck', 'uarm', 'farm', 'uarm2', 'farm2', 'thigh', 'shin', 'foot', 'thigh2', 'shin2', 'foot2'];
-    const LIMBS = {   // punta: [desde, ángulo 1, ángulo 2, largo 1, largo 2, tipo]
+    const LIMBS = {   // tip: [from, angle 1, angle 2, length 1, length 2, kind]
       wrist: ['shoulder', 'uarm', 'farm', L.uarm, L.farm, 'Arm'], wrist2: ['shoulder', 'uarm2', 'farm2', L.uarm, L.farm, 'Arm'],
       ankle: ['hip', 'thigh', 'shin', L.thigh, L.shin, 'Leg'], ankle2: ['hip', 'thigh2', 'shin2', L.thigh, L.shin, 'Leg'],
     };
@@ -345,7 +345,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     const lerpA = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
     const plain = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-    // Dos huesos que llegan a un punto (mano en la barra, pie en el pedal); "hint" dice hacia dónde se dobla la articulación.
+    // Two bones reaching a point (hand on the bar, foot on the pedal); "hint" says which way the joint bends.
     function ik(p, t, l1, l2, hint) {
       const dx = t[0] - p[0], dy = t[1] - p[1];
       const d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(l1 + l2 - 0.01, Math.hypot(dx, dy)));
@@ -369,7 +369,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     function joints(root, s) {
       const J = { hip: hipOf(root, s) };
       J.base = add(J.hip, dir(s.torso), L.torso);
-      J.shoulder = add(J.hip, dir(s.torso), L.torso + s.shrug);   // shrug > 0: hombros hacia las orejas
+      J.shoulder = add(J.hip, dir(s.torso), L.torso + s.shrug);   // shrug > 0: shoulders up toward the ears
       J.neck = add(J.base, dir(s.neck), L.neck);
       J.head = add(J.base, dir(s.neck), L.neck + L.head);
       for (const k of ['', '2']) {
@@ -388,7 +388,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       for (const [tip, [from, a1, a2, l1, l2, kind]] of Object.entries(LIMBS)) {
         let t = f[tip + 'T'];
         const near = tip.replace('2', '');
-        if (!t && tip !== near && f[near + 'T'] && f[a1] == null) t = f[near + 'T'];   // el brazo o la pierna del fondo copia al de delante
+        if (!t && tip !== near && f[near + 'T'] && f[a1] == null) t = f[near + 'T'];   // the far arm or leg copies the near one
         if (!t) continue;
         const hint = f['bend' + kind] || fig['bend' + kind] || (kind === 'Arm' ? 'left' : 'right');
         [s[a1], s[a2]] = ik(J[from], t, l1, l2, hint);
@@ -485,7 +485,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
         }
       };
     }
-    // Qué monigote toca: el de la sesión (figure) o, si no hay, el primero cuyas palabras clave encajan con el nombre.
+    // Which figure to use: the session's (figure) or, if none, the first one whose keywords match the name.
     function find(FIG, e) {
       if (!FIG || !FIG.figures || !e || e.figure === false) return null;
       let id = typeof e.figure === 'string' && FIG.figures[e.figure] ? e.figure : null;
@@ -498,7 +498,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       opts = opts || {};
       const fig = FIG.figures[id], S = fig.frames.map((f) => resolve(fig, f)), vb = viewBox(fig, S);
       let still = opts.still;
-      try { still = still || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* sin preferencia */ }
+      try { still = still || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* no preference */ }
       if (still || S.length === 1) {
         const idx = fig.loop ? [0, Math.floor(S.length / 2)] : S.map((_, i) => i);
         idx.forEach((i) => {
@@ -526,56 +526,56 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     }
     return { find, mount };
   })();
-  /* MONIGOTE-FIN */
+  /* STICKMAN-END */
   const FIG = (() => { try { return JSON.parse(document.getElementById('figures-data').textContent || '{}'); } catch (e) { return {}; } })();
   function figBox(e) {
-    const r = Monigote.find(FIG, e);
+    const r = Stickman.find(FIG, e);
     if (!r) return '';
     const chips = r.muscles.map((m) => `<span class="mchip">${esc(FIG.muscles[m].name)}</span>`).join('');
-    return `<details class="fig"${st.figOpen ? ' open' : ''} data-fig="${esc(r.id)}" data-mus="${esc(r.muscles.join(','))}"><summary>Ver el movimiento y los músculos</summary>` +
-      `<div class="figbox"></div><p class="figlabel"></p>` + (chips ? `<p class="lbl">Músculos que trabajan:</p><div class="mchips">${chips}</div>` : '') + `</details>`;
+    return `<details class="fig"${st.figOpen ? ' open' : ''} data-fig="${esc(r.id)}" data-mus="${esc(r.muscles.join(','))}"><summary>See the movement and the muscles</summary>` +
+      `<div class="figbox"></div><p class="figlabel"></p>` + (chips ? `<p class="lbl">Muscles worked:</p><div class="mchips">${chips}</div>` : '') + `</details>`;
   }
   function mountFigs() {
     card.querySelectorAll('details.fig').forEach((d) => {
       const box = d.querySelector('.figbox');
-      const go = () => { if (d._run) d._run.stop(); box.innerHTML = ''; d._run = Monigote.mount(box, FIG, d.dataset.fig, d.dataset.mus ? d.dataset.mus.split(',') : [], { label: d.querySelector('.figlabel') }); };
+      const go = () => { if (d._run) d._run.stop(); box.innerHTML = ''; d._run = Stickman.mount(box, FIG, d.dataset.fig, d.dataset.mus ? d.dataset.mus.split(',') : [], { label: d.querySelector('.figlabel') }); };
       if (d.open) go();
       d.addEventListener('toggle', () => { st.figOpen = d.open; save(); if (d.open) go(); else if (d._run) d._run.stop(); });
     });
   }
 
-  // ---------- Pintado ----------
+  // ---------- Drawing ----------
   const repsBig = (r) => { const n = nums(r); return n.length >= 2 ? `${n[0]}–${n[n.length - 1]}` : n.length ? String(n[0]) : String(r); };
   const repsExtra = (r) => String(r).replace(/\d+(?:[.,]\d+)?(\s*[-–]\s*\d+(?:[.,]\d+)?)?/g, '').trim();
   const first = (s) => (s.round || s.set || 1) === 1;
-  function tagOf(s) { return esc(B[s.b].title) + (s.round ? ` · ronda ${s.round} de ${s.rounds}` : s.set ? ` · serie ${s.set} de ${s.sets}` : ''); }
+  function tagOf(s) { return esc(B[s.b].title) + (s.round ? ` · round ${s.round} of ${s.rounds}` : s.set ? ` · set ${s.set} of ${s.sets}` : ''); }
   function target(s) {
-    if (s.type === 'reps') { const x = repsExtra(s.e.reps); return `${repsBig(s.e.reps)} repeticiones${x ? ' ' + x : ''}`; }
+    if (s.type === 'reps') { const x = repsExtra(s.e.reps); return `${repsBig(s.e.reps)} reps${x ? ' ' + x : ''}`; }
     if (s.type === 'timed') return dur(s.t);
     if (s.type === 'test') return 'test';
     return s.label || '';
   }
-  // Lo que se dice en voz: "Prepárate para la siguiente serie: Dominadas, de 3 a 5 repeticiones."
+  // What is said aloud: "Get ready for the next set: Pull-ups, 3 to 5 reps."
   const secsTxt = (t) => {
     const m = Math.floor(t / 60), s = Math.round(t % 60);
-    return [m && `${m} ${m === 1 ? 'minuto' : 'minutos'}`, s && `${s} segundos`].filter(Boolean).join(' y ');
+    return [m && `${m} ${m === 1 ? 'minute' : 'minutes'}`, s && `${s} seconds`].filter(Boolean).join(' and ');
   };
   function spoken(s) {
     const e = s.e;
     let amount = '';
     if (s.type === 'reps') {
       const n = nums(e.reps), x = repsExtra(e.reps);
-      amount = (n.length >= 2 ? `de ${n[0]} a ${n[n.length - 1]} repeticiones` : n.length ? `${n[0]} ${n[0] === 1 ? 'repetición' : 'repeticiones'}` : String(e.reps)) + (x ? ' ' + x : '');
+      amount = (n.length >= 2 ? `${n[0]} to ${n[n.length - 1]} reps` : n.length ? `${n[0]} ${n[0] === 1 ? 'rep' : 'reps'}` : String(e.reps)) + (x ? ' ' + x : '');
     } else if (s.type === 'timed' || (s.type === 'test' && s.t)) amount = secsTxt(s.t);
     else if (s.type === 'open' && s.label) {
-      const n = nums(s.label), unit = /\bs$/.test(s.label) ? 'segundos' : 'minutos';
-      amount = n.length >= 2 ? `de ${n[0]} a ${n[n.length - 1]} ${unit}` : s.label;
+      const n = nums(s.label), unit = /\bs$/.test(s.label) ? 'seconds' : 'minutes';
+      amount = n.length >= 2 ? `${n[0]} to ${n[n.length - 1]} ${unit}` : s.label;
     }
-    return [s.name, e.load && `con ${e.load}`, amount].filter(Boolean).join(', ');
+    return [s.name, e.load && `with ${e.load}`, amount].filter(Boolean).join(', ');
   }
   function prepText(n) {
-    const what = n.type === 'test' ? 'el siguiente test' : (n.set > 1 || n.round > 1) ? 'la siguiente serie' : 'el siguiente ejercicio';
-    return `Prepárate para ${what}: ${spoken(n)}.`;
+    const what = n.type === 'test' ? 'the next test' : (n.set > 1 || n.round > 1) ? 'the next set' : 'the next exercise';
+    return `Get ready for ${what}: ${spoken(n)}.`;
   }
 
   function head(s, strength) {
@@ -587,18 +587,18 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   function guide(s, open) {
     const e = s.e, how = list(e.how);
     const video = e.video !== false && (typeof e.video === 'string' || s.type === 'reps' || s.type === 'test');
-    const href = typeof e.video === 'string' ? e.video : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`cómo hacer ${s.name} ejercicio`);
-    return (how.length ? `<details class="how"${open ? ' open' : ''}><summary>Cómo se hace</summary><ol>${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '') +
+    const href = typeof e.video === 'string' ? e.video : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`how to do ${s.name} exercise`);
+    return (how.length ? `<details class="how"${open ? ' open' : ''}><summary>How to do it</summary><ol>${how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol></details>` : '') +
       (e.notes ? `<p class="note">${esc(e.notes)}</p>` : '') +
-      (e.alt ? `<p class="note"><b>Si no te sale o te molesta:</b> ${esc(e.alt)}</p>` : '') +
+      (e.alt ? `<p class="note"><b>If you can't do it or it hurts:</b> ${esc(e.alt)}</p>` : '') +
       figBox(e) +
-      (video ? `<a class="video" href="${esc(href)}" target="_blank" rel="noopener">▶ Ver un vídeo de cómo se hace</a>` : '');
+      (video ? `<a class="video" href="${esc(href)}" target="_blank" rel="noopener">▶ Watch a video of how to do it</a>` : '');
   }
 
   function render() {
     const s = S[st.i];
     $('nav').hidden = st.i < 0 || !!st.finishedAt;
-    $('btnSound').textContent = 'Sonido ' + (st.sound ? 'sí' : 'no');
+    $('btnSound').textContent = 'Sound ' + (st.sound ? 'on' : 'off');
     $('prog').style.width = (100 * (st.finishedAt ? S.length : Math.max(0, st.i)) / Math.max(1, S.length)) + '%';
     card.className = 'card';
     if (st.i < 0) renderStart();
@@ -613,17 +613,17 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
 
   function renderStart() {
     const d = new Date(`${D.date}T12:00:00`);
-    const dateTxt = isNaN(d) ? '' : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dateTxt = isNaN(d) ? '' : d.toLocaleDateString(D.lang || 'en-US', { weekday: 'long', day: 'numeric', month: 'long' });
     const eff = Math.round(num(D.effort));
-    const chips = [dateTxt, D.place, eff && `esfuerzo ${eff} de 10 (${LABEL(eff)})`].filter(Boolean);
+    const chips = [dateTxt, D.place, eff && `effort ${eff} out of 10 (${LABEL(eff)})`].filter(Boolean);
     card.innerHTML =
-      `<div class="tag">${D.type === 'test' ? 'Día de test' : 'Lista para empezar'}</div>` +
-      `<h2 class="name">${esc(D.title || 'Sesión')}</h2>` +
+      `<div class="tag">${D.type === 'test' ? 'Test day' : 'Ready to start'}</div>` +
+      `<h2 class="name">${esc(D.title || 'Session')}</h2>` +
       `<div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>` +
       (D.why ? `<p class="note">${esc(D.why)}</p>` : '') +
-      `<div class="big">${planned}</div><div class="sub">minutos aprox.</div>` +
-      `<p class="note">Te guío ejercicio a ejercicio y cada uno explica <b>cómo se hace</b>. Pulsa <b>Hecho</b> al terminar cada serie y apunta cuántas repeticiones hiciste. Los descansos cuentan solos: 10 segundos antes de acabar te aviso en voz de lo que viene, y al final suena un pitido en 3-2-1 y vibra.</p>` +
-      `<div class="row"><button class="primary" id="go" type="button">Empezar</button></div>`;
+      `<div class="big">${planned}</div><div class="sub">minutes approx.</div>` +
+      `<p class="note">I'll guide you exercise by exercise, and each one explains <b>how to do it</b>. Tap <b>Done</b> after each set and log how many reps you did. Rests count down on their own: 10 seconds before the end I'll tell you out loud what comes next, then it beeps 3-2-1 and vibrates.</p>` +
+      `<div class="row"><button class="primary" id="go" type="button">Start</button></div>`;
     $('go').onclick = start;
   }
 
@@ -631,16 +631,16 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     card.classList.add('rest');
     const n = S.slice(st.i + 1).find((x) => x.type !== 'rest');
     card.innerHTML =
-      `<div class="tag">${tagOf(s)}</div><h2 class="name">Descanso</h2>` +
+      `<div class="tag">${tagOf(s)}</div><h2 class="name">Rest</h2>` +
       `<div class="big" id="big">${fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : st.pausedLeft)}</div>` +
-      (n ? `<p class="next">Después: <b>${esc(n.name)}</b> · ${esc(target(n))}</p>` : '') +
+      (n ? `<p class="next">Next: <b>${esc(n.name)}</b> · ${esc(target(n))}</p>` : '') +
       (n ? `<p class="prep" id="prep" role="status"${st.prepSaid === st.i ? '' : ' hidden'}>${esc(prepText(n))}</p>` : '') +
       (n ? figBox(n.e) : '') +
       `<p class="note center">${esc(s.note)}</p>` +
-      `<div class="row"><button class="round" id="minus" type="button" aria-label="Quitar 15 segundos">−</button>` +
-      `<button id="pause" type="button">${st.endAt ? 'Pausa' : 'Seguir'}</button>` +
-      `<button class="round" id="plus" type="button" aria-label="Añadir 15 segundos">+</button></div>` +
-      `<div class="row"><button class="primary" id="skip" type="button">Saltar descanso</button></div>`;
+      `<div class="row"><button class="round" id="minus" type="button" aria-label="Remove 15 seconds">−</button>` +
+      `<button id="pause" type="button">${st.endAt ? 'Pause' : 'Resume'}</button>` +
+      `<button class="round" id="plus" type="button" aria-label="Add 15 seconds">+</button></div>` +
+      `<div class="row"><button class="primary" id="skip" type="button">Skip rest</button></div>`;
     bindTimer();
     $('skip').onclick = next;
   }
@@ -649,7 +649,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     card.classList.add('work');
     card.innerHTML = head(s, false) +
       `<div class="big" id="big">${fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : st.pausedLeft)}</div>` +
-      `<div class="row"><button id="pause" type="button">${st.endAt ? 'Pausa' : 'Seguir'}</button><button class="primary" id="skip" type="button">Hecho</button></div>` +
+      `<div class="row"><button id="pause" type="button">${st.endAt ? 'Pause' : 'Resume'}</button><button class="primary" id="skip" type="button">Done</button></div>` +
       guide(s, first(s));
     bindTimer();
     $('skip').onclick = next;
@@ -659,11 +659,11 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     card.classList.add('work');
     const x = repsExtra(s.e.reps);
     card.innerHTML = head(s, true) +
-      `<div class="big">${esc(repsBig(s.e.reps))}</div><div class="sub">repeticiones${x ? ' ' + esc(x) : ''}</div>` +
-      (s.log ? `<div class="stepper"><button class="round" id="rm" type="button" aria-label="Una menos">−</button>` +
-        `<div class="center"><output id="rv">${st.log[st.i]}</output><div class="lbl">hechas</div></div>` +
-        `<button class="round" id="rp" type="button" aria-label="Una más">+</button></div>` : '') +
-      `<div class="row"><button class="primary" id="done" type="button">Hecho ✓</button></div>` +
+      `<div class="big">${esc(repsBig(s.e.reps))}</div><div class="sub">reps${x ? ' ' + esc(x) : ''}</div>` +
+      (s.log ? `<div class="stepper"><button class="round" id="rm" type="button" aria-label="One less">−</button>` +
+        `<div class="center"><output id="rv">${st.log[st.i]}</output><div class="lbl">done</div></div>` +
+        `<button class="round" id="rp" type="button" aria-label="One more">+</button></div>` : '') +
+      `<div class="row"><button class="primary" id="done" type="button">Done ✓</button></div>` +
       guide(s, first(s));
     if (s.log) {
       $('rm').onclick = () => { st.log[st.i] = Math.max(0, st.log[st.i] - 1); $('rv').textContent = st.log[st.i]; save(); };
@@ -677,8 +677,8 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     const last = st.i === S.length - 1;
     card.innerHTML = head(s, false) +
       `<div class="big" id="big">${fmtUp((Date.now() - st.openStart) / 1000)}</div>` +
-      `<div class="sub">${s.label ? esc(s.label) + ' · ' : ''}pulsa al acabar</div>` +
-      `<div class="row"><button class="primary" id="fin" type="button">${last ? 'Terminar' : 'Hecho'}</button></div>` +
+      `<div class="sub">${s.label ? esc(s.label) + ' · ' : ''}tap when you finish</div>` +
+      `<div class="row"><button class="primary" id="fin" type="button">${last ? 'Finish' : 'Done'}</button></div>` +
       guide(s, first(s));
     $('fin').onclick = next;
   }
@@ -689,20 +689,20 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     let clock = '', btn = '';
     if (s.stopwatch) {
       clock = fmtUp(st.swStart ? (Date.now() - st.swStart) / 1000 : 0);
-      btn = st.swStart ? 'Parar' : 'Empezar cronómetro';
+      btn = st.swStart ? 'Stop' : 'Start stopwatch';
     } else if (s.t) {
       clock = fmt(st.endAt ? (st.endAt - Date.now()) / 1000 : s.t);
-      btn = st.endAt ? 'Cancelar' : 'Empezar cuenta atrás';
+      btn = st.endAt ? 'Cancel' : 'Start countdown';
     }
     card.innerHTML = `<div class="tag">Test · ${tagOf(s)}</div><h2 class="name">${esc(s.name)}</h2>` + guide(s, true) +
       (btn ? `<div class="big" id="big">${clock}</div>` +
-        (st.testEnded === st.i ? '<div class="sub">¡Tiempo! Apunta tu resultado</div>' : '') +
+        (st.testEnded === st.i ? '<div class="sub">Time! Enter your result</div>' : '') +
         `<div class="row"><button id="tt" type="button">${btn}</button></div>` : '') +
-      `<label class="t center" for="tv">Tu resultado (${esc(UNIT(id))})</label>` +
-      `<div class="stepper"><button class="round" id="tm" type="button" aria-label="Uno menos">−</button>` +
+      `<label class="t center" for="tv">Your result (${esc(UNIT(id))})</label>` +
+      `<div class="stepper"><button class="round" id="tm" type="button" aria-label="One less">−</button>` +
       `<input id="tv" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(st.tests[id] ?? '')}">` +
-      `<button class="round" id="tp" type="button" aria-label="Uno más">+</button></div>` +
-      `<div class="row"><button class="primary" id="done" type="button">Guardar y seguir</button></div>`;
+      `<button class="round" id="tp" type="button" aria-label="One more">+</button></div>` +
+      `<div class="row"><button class="primary" id="done" type="button">Save and continue</button></div>`;
     const setV = (v) => { st.tests[id] = Math.max(0, v); $('tv').value = st.tests[id]; save(); };
     $('tv').oninput = () => { st.tests[id] = $('tv').value; save(); };
     $('tm').onclick = () => setV((Number($('tv').value) || 0) - 1);
@@ -718,26 +718,26 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     $('done').onclick = () => { st.swStart = 0; st.endAt = 0; next(); };
   }
 
-  // Resumen para leer en voz alta cuando el coach pregunte cómo fue (nada que copiar).
+  // Summary to read out when the coach asks how it went (nothing to copy).
   function summary() {
     const reps = {}, rows = [];
     S.forEach((s, i) => { if (s.type === 'reps' && s.log && st.log[i] != null) (reps[s.name] = reps[s.name] || []).push(st.log[i]); });
     Object.keys(reps).forEach((k) => rows.push([k, reps[k].join(' · ')]));
     S.forEach((s) => {
       const v = s.type === 'test' ? st.tests[s.e.test] : null;
-      if (v !== '' && v != null && !isNaN(Number(v))) rows.push([s.name, `${Number(v)} ${UNIT(s.e.test).replace('pulsaciones por minuto', 'ppm')}`]);
+      if (v !== '' && v != null && !isNaN(Number(v))) rows.push([s.name, `${Number(v)} ${UNIT(s.e.test).replace('beats per minute', 'bpm')}`]);
     });
-    rows.push(['Duración', fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000)]);
+    rows.push(['Duration', fmtUp(((st.finishedAt || Date.now()) - st.startedAt) / 1000)]);
     return rows;
   }
 
   function renderDone() {
     card.classList.add('done');
     card.innerHTML =
-      `<div class="tag">${st.early ? 'Terminada antes de tiempo' : 'Terminado'}</div><h2 class="name">¡Sesión hecha!</h2>` +
+      `<div class="tag">${st.early ? 'Finished early' : 'Finished'}</div><h2 class="name">Session done!</h2>` +
       `<table class="summary"><tbody>${summary().map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` +
-      `<p class="note">Hoy, más tarde, el coach te preguntará cómo te ha ido. Contéstale en esa conversación, escribiendo o por voz: si la hiciste entera, cuánto te costó del 1 al 10, si te dolió algo y ${D.type === 'test' ? 'tus resultados' : 'estas repeticiones'}.</p>` +
-      `<div class="row"><button id="again" type="button">Repetir</button></div>`;
+      `<p class="note">Later today the coach will ask how it went. Answer in that conversation, typing or by voice: whether you did all of it, how hard it was from 1 to 10, whether anything hurt, and ${D.type === 'test' ? 'your results' : 'these reps'}.</p>` +
+      `<div class="row"><button id="again" type="button">Do it again</button></div>`;
     $('again').onclick = () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); };
   }
 
@@ -757,13 +757,13 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
   }
 
   function renderPlan() {
-    let html = '<h2>Plan completo</h2>';
+    let html = '<h2>Full plan</h2>';
     B.forEach((b, bi) => {
       const items = new Map();
       S.forEach((s, i) => {
         if (s.b !== bi) return;
         const key = s.type === 'rest' ? 'r' + s.t : 'e' + s.ei;
-        if (!items.has(key)) items.set(key, { label: s.type === 'rest' ? 'Descanso' : s.name, val: '', idx: [] });
+        if (!items.has(key)) items.set(key, { label: s.type === 'rest' ? 'Rest' : s.name, val: '', idx: [] });
         const it = items.get(key);
         it.idx.push(i);
         const times = b.rounds > 1 ? `${b.rounds} × ` : s.sets ? `${s.sets} × ` : '';
@@ -773,7 +773,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
         else if (s.type === 'test') it.val = 'test';
         else it.val = s.label;
       });
-      html += `<div class="blk"><h3>${esc(b.title)}<small>${b.rounds > 1 ? b.rounds + ' rondas' : ''}</small></h3>` + (b.why ? `<p class="why">${esc(b.why)}</p>` : '') + '<ul>';
+      html += `<div class="blk"><h3>${esc(b.title)}<small>${b.rounds > 1 ? b.rounds + ' rounds' : ''}</small></h3>` + (b.why ? `<p class="why">${esc(b.why)}</p>` : '') + '<ul>';
       items.forEach((it) => {
         const cur = !st.finishedAt && it.idx.includes(st.i);
         const past = st.finishedAt || (st.i >= 0 && it.idx.every((i) => i < st.i));
@@ -784,7 +784,7 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
     $('plan').innerHTML = html;
   }
 
-  // ---------- Controles fijos ----------
+  // ---------- Fixed controls ----------
   $('btnPrev').onclick = () => { if (st.i > 0) enter(st.i - 1); };
   $('btnSound').onclick = () => { st.sound = !st.sound; if (st.sound) audioOn(); save(); render(); };
   const confirmBtn = (btn, label, ask, fn) => {
@@ -794,13 +794,13 @@ details.fig summary { cursor: pointer; font-family: var(--display); font-weight:
       armed = false; btn.textContent = label; fn();
     };
   };
-  confirmBtn($('btnEnd'), 'Acabar', '¿Acabar? Pulsa', () => { st.early = true; finish(); });
-  confirmBtn($('btnReset'), 'Reiniciar', '¿Seguro? Pulsa', () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); });
+  confirmBtn($('btnEnd'), 'Finish', 'Finish? Tap again', () => { st.early = true; finish(); });
+  confirmBtn($('btnReset'), 'Restart', 'Sure? Tap again', () => { const snd = st.sound; st = fresh(); st.sound = snd; save(); render(); });
 
   render();
   setInterval(tick, 250);
   if (st.i >= 0 && !st.finishedAt) wake();
-  // Solo si el JavaScript ha llegado hasta aquí sin fallos: si no, se queda la versión fija.
+  // Only if the JavaScript got this far without errors; otherwise the fixed version stays.
   const fixed = document.getElementById('static');
   if (fixed) fixed.remove();
   $('app').hidden = false;

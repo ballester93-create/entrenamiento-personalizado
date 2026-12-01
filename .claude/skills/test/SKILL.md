@@ -1,6 +1,6 @@
 ---
 name: test
-description: Elige la batería de tests adecuada al atleta y a su objetivo, guía cómo hacerlos y añade los resultados a tests.json y enseña el progreso. Úsala al empezar, cuando vence next_due (cada 8 semanas) o con la rutina semanal «rutina test».
+description: Chooses the right test battery for the athlete and their goal, explains how to do each test, adds the results to tests.json and shows the progress. Use it at the start, when next_due comes up (every 8 weeks) or through the weekly «routine test» routine.
 ---
 
-Lee y sigue `coach/test.md` de principio a fin. Reglas generales en `AGENTS.md`; método en `coach/metodo.md`.
+Read and follow `coach/test.md` from start to finish. General rules in `AGENTS.md`; method in `coach/method.md`.

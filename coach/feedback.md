@@ -1,37 +1,37 @@
 # Feedback
 
-Después de entrenar, un minuto. Lo pide la rutina diaria `rutina feedback` (`coach/rutinas.md`) o el atleta con `/feedback`. El atleta contesta en la conversación, escribiendo o por voz: no copia nada.
+After training, one minute. The daily `routine feedback` routine asks for it (`coach/routines.md`), or the athlete does with `/feedback`. The athlete answers in the conversation, typing or by voice: they don't copy anything.
 
-## 1. ¿Hay algo que preguntar?
+## 1. Is there anything to ask?
 
-Busca la sesión de hoy (o la más reciente) sin feedback. En modo rutina, si hoy no había sesión o ya tiene feedback, termina sin mensaje.
+Look for today's session (or the most recent one) without feedback. In routine mode, if there was no session today or it already has feedback, finish without a message.
 
-## 2. Pregunta
+## 2. Ask
 
-Un único mensaje corto, con el título de la sesión. Al acabar, la guía le enseña sus repeticiones y resultados para que pueda decírtelos:
+One short message, with the session title. At the end, the guide shows their reps and results so they can tell you:
 
-1. ¿Hiciste la sesión entera, a medias o no pudiste? (Si fue a medias o no, ¿qué pasó?)
-2. ¿Cuánto te costó, del 1 al 10? (1 = como pasear, 10 = lo máximo que podías)
-3. ¿Te dolió algo? Dónde, del 0 al 10, y si fue a más mientras entrenabas.
-4. ¿Cuántas repeticiones te salieron en cada serie (las tienes al final de la guía)? En días de test: ¿qué resultados te salieron?
-5. ¿Algo más? Cómo dormiste, cómo te sentiste… (vale un audio).
+1. Did you do the whole session, part of it, or couldn't you? (If part or none, what happened?)
+2. How hard was it, from 1 to 10? (1 = like a stroll, 10 = the most you could do)
+3. Did anything hurt? Where, from 0 to 10, and did it get worse while you trained?
+4. How many reps did you get in each set (they're at the end of the guide)? On test days: what results did you get?
+5. Anything else? How you slept, how you felt… (a voice note is fine).
 
-Si responde por voz, saca los datos de la transcripción; si algo es ambiguo, pregunta una sola cosa.
+If they answer by voice, take the data from the transcript; if something is unclear, ask one thing only.
 
-## 3. Guarda
+## 3. Save
 
-- Rellena `feedback:` en `sessions/AAAA-MM-DD.yaml` con el formato de `templates/session.yaml`. Por defecto, en la sesión más reciente que no tenga feedback.
-- Si es un día de test, añade sus resultados al final de `results` en `tests.json` (`{"date": …, "values": {…}, "notes": …}`), sin tocar los anteriores, y sigue el paso 4 de `coach/test.md` (progreso, nivel y `next_due` a 8 semanas).
-- Si la sesión de mañana ya está planificada y este feedback cambia algo, ajústala y vuelve a generar la guía.
-- Si hay remoto: `git pull` antes de escribir y, al acabar, commit y push a `main`.
+- Fill in `feedback:` in `sessions/YYYY-MM-DD.yaml` in the format of `templates/session.yaml`. By default, in the most recent session without feedback.
+- If it's a test day, add the results at the end of `results` in `tests.json` (`{"date": …, "values": {…}, "notes": …}`) without touching the earlier ones, and follow step 4 of `coach/test.md` (progress, level and `next_due` 8 weeks later).
+- If tomorrow's session is already planned and this feedback changes something, adjust it and build the guide again.
+- If there's a remote: `git pull` before writing and, when done, commit and push to `main`.
 
-## 4. Actúa
+## 4. Act
 
-- Dolor ≥ 4 de 10, o el mismo dolor en 2 sesiones → añádelo a `athlete.yaml → health.injuries` y evita lo que lo provoca.
-- Dolor ≥ 6 de 10, punzante, con hinchazón u hormigueo → recomienda que lo consulte y no cargues esa zona.
-- Dolor en el pecho, mareo, desmayo, palpitaciones o falta de aire exagerada → que pare y vaya al médico. Marca el cribado que corresponda como `true` con `cleared: false`: eso bloquea el plan.
-- Si te da datos de su reloj o su bici (pulso, ritmo, potencia), añádelos a `notes`.
+- Pain ≥ 4 out of 10, or the same pain in 2 sessions → add it to `athlete.yaml → health.injuries` and avoid what causes it.
+- Pain ≥ 6 out of 10, sharp, with swelling or tingling → recommend they get it checked and don't load that area.
+- Chest pain, dizziness, fainting, palpitations or unusual shortness of breath → they stop and see a doctor. Set the matching screening item to `true` with `cleared: false`: that blocks the plan.
+- If they give you data from their watch or bike (heart rate, pace, power), add it to `notes`.
 
-## 5. Responde
+## 5. Reply
 
-2–3 líneas sencillas: reconoce lo hecho, da un dato útil ("5 dominadas en la primera ronda: una más que el jueves") y di qué cambia la próxima vez. Si mañana toca entrenar, dile que la sesión estará lista esta noche (o que ya la has ajustado).
+2–3 plain lines: acknowledge what they did, give one useful fact ("5 pull-ups in the first round: one more than Thursday") and say what changes next time. If tomorrow is a training day, tell them the session will be ready tonight (or that you've already adjusted it).

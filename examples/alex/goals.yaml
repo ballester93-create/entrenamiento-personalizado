@@ -1,21 +1,21 @@
-# Ejemplo ficticio · ver goals.yaml en la raíz para la plantilla comentada
+# Fictional example · see goals.yaml at the root for the commented template
 
 main:
-  goal: Hacer 10 dominadas seguidas
-  type: fuerza
-  target: 10 dominadas seguidas, bien hechas
+  goal: Do 10 pull-ups in a row
+  type: strength
+  target: 10 pull-ups in a row, done well
   deadline: 2027-04-30
-  why: Sentirme fuerte, no solo encima de la bici
+  why: Feeling strong, not just on the bike
 
 secondary:
-  - goal: Mejorar en la bici
-    type: resistencia
-  - goal: Bajar a 90 kg
-    type: peso
+  - goal: Get better on the bike
+    type: endurance
+  - goal: Get down to 90 kg
+    type: weight
 
 availability:
   days_per_week: 4
-  days: [mar, jue, sab, dom]
+  days: [tue, thu, sat, sun]
   minutes_per_session: 45
   time: "19:00"
-  notes: Sábado y domingo, por la mañana
+  notes: Saturday and Sunday in the morning

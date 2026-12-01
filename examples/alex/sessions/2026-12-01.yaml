@@ -1,52 +1,52 @@
 date: 2026-12-01
-title: Test de potencia en la bici
+title: Bike power test
 type: test
-place: casa
+place: home
 duration_min: 40
 effort: 9
-block: {name: Fuerza de tirón · bloque 2, week: 3}
+block: {name: Pulling strength · block 2, week: 3}
 why: >-
-  Han pasado 8 semanas desde el último test de bici: medimos tu potencia para ajustar los
-  entrenamientos de bici del próximo bloque. Ayer y anteayer, nada duro.
+  It's been 8 weeks since the last bike test: we measure your power to set the bike
+  sessions for the next block. Nothing hard yesterday or the day before.
 
 blocks:
-  - name: Al despertar
+  - name: When you wake up
     exercises:
-      - name: Pulso en reposo
+      - name: Resting heart rate
         test: resting_hr_bpm
         how:
-          - Al despertar, sin levantarte, quédate tumbado un minuto.
-          - Mira el pulso en el reloj, o pon dos dedos en la muñeca (por el lado del pulgar) y cuenta los latidos durante 60 segundos.
-          - Apunta la media de esta mañana y las dos anteriores.
+          - When you wake up, before getting up, stay lying down for a minute.
+          - Check your pulse on your watch, or put two fingers on your wrist (thumb side) and count the beats for 60 seconds.
+          - Enter the average of this morning and the two before.
 
-  - name: Calentamiento
+  - name: Warm-up
     exercises:
-      - name: Pedaleo suave
-        equipment: rodillo inteligente
+      - name: Easy pedalling
+        equipment: smart trainer
         minutes: 10
         effort: 3
         how:
-          - Pedalea suave, a un ritmo en el que podrías charlar.
-          - En los últimos 2 minutos, sube un poco el ritmo.
+          - Pedal easily, at a pace where you could chat.
+          - In the last 2 minutes, pick up the pace a little.
 
   - name: Test
     exercises:
-      - name: Test de rampa
-        equipment: rodillo inteligente
+      - name: Ramp test
+        equipment: smart trainer
         test: ftp_w
         how:
-          - Abre el test de rampa en la app de tu rodillo.
-          - Empieza suave; la app sube la resistencia cada minuto. Pedalea hasta que no puedas mantener el ritmo.
-          - Apunta el valor de FTP (la potencia que aguantarías una hora) que te da la app, en vatios.
-        notes: Es un esfuerzo máximo de unos 15–20 minutos. Si notas mareo o dolor en el pecho, para.
+          - Open the ramp test in your trainer's app.
+          - It starts easy and the app adds resistance every minute. Pedal until you can't keep the pace.
+          - Enter the FTP (the power you could hold for an hour) that the app gives you, in watts.
+        notes: It's an all-out effort of about 15–20 minutes. If you feel dizzy or have chest pain, stop.
 
-  - name: Vuelta a la calma
+  - name: Cool-down
     exercises:
-      - name: Pedaleo muy suave
-        equipment: rodillo inteligente
+      - name: Very easy pedalling
+        equipment: smart trainer
         minutes: 10
         effort: 2
         how:
-          - Pedalea muy suave hasta que la respiración vuelva a la normalidad.
+          - Pedal very gently until your breathing is back to normal.
 
 feedback:

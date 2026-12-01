@@ -1,210 +1,212 @@
 # entrenamiento-personalizado
 
-Tu entrenador personal, guardado en archivos de texto. Le cuentas a una IA qué quieres conseguir y de cuánto tiempo dispones, y a partir de ahí todo va solo:
+Your personal coach, kept in text files. You tell an AI what you want to achieve and how much time you have, and from then on everything runs by itself:
 
-- **cada noche** te prepara la sesión de mañana: una guía para el móvil que te lleva paso a paso, te explica cada ejercicio y cronometra los descansos;
-- **cada día que entrenas** te pregunta cómo te ha ido y ajusta lo siguiente;
-- **cada 2 meses** te prepara un test para ver cuánto has mejorado.
+- **every evening** it prepares tomorrow's session: a phone-friendly guide that takes you step by step, explains every exercise and times your rests;
+- **every day you train** it asks how it went and adjusts what comes next;
+- **every 2 months** it sets up a test so you can see how much you've improved.
 
-No necesitas saber nada de entrenamiento, y nunca tienes que copiar ni pegar nada: la IA lee y escribe los archivos, y tú solo contestas cuando te pregunta, escribiendo o por voz.
+You don't need to know anything about training, and you never have to copy or paste anything: the AI reads and writes the files, and you just answer when it asks, typing or by voice.
 
-## Cómo funciona
+## How it works
 
 ```
-/alta ─► /rutinas ─► cada noche: plan ─► entrenas con la guía ─► el coach te pregunta ─┐
-                         ▲                                                              │
-                         └──────────────────────────── cada día ────────────────────────┘
-                     cada 8 semanas: test
+/onboard ─► /routines ─► every evening: plan ─► train with the guide ─► the coach asks ─┐
+                             ▲                                                            │
+                             └───────────────────────────── every day ────────────────────┘
+                         every 8 weeks: test
 ```
 
-| Paso | Cuándo | Qué haces |
+| Step | When | What you do |
 |---|---|---|
-| `/alta` | Una vez | Respondes unas preguntas: objetivo, tiempo, qué haces ahora, salud y material |
-| `/rutinas` | Una vez | La IA programa las tres rutinas |
-| Rutina de plan | Cada noche | Nada: te llega la sesión de mañana |
-| Rutina de feedback | Después de entrenar | Contestas en esa conversación cómo te fue |
-| Rutina de test | Cada 8 semanas (unos 2 meses) | Haces las pruebas el día que te indica |
+| `/onboard` | Once | Answer a few questions: goal, time, what you do now, health and equipment |
+| `/routines` | Once | The AI schedules the three routines |
+| Plan routine | Every evening | Nothing: tomorrow's session just arrives |
+| Feedback routine | After training | Answer in that conversation how it went |
+| Test routine | Every 8 weeks (about 2 months) | Do the tests on the day it tells you |
 
-## Qué necesitas
+## What you need
 
-Una de estas aplicaciones. Las tres trabajan directamente sobre la carpeta del proyecto, por eso no hay que copiar nada:
+One of these apps. All three work directly on the project folder, which is why there's nothing to copy:
 
-- **Claude Code**: en la terminal, en la pestaña **Code** de la app de escritorio de Claude, o en la nube en [claude.ai/code](https://claude.ai/code). Lee `AGENTS.md` desde la versión 2.1.277; con una anterior, crea un `CLAUDE.md` cuya única línea sea `@AGENTS.md`.
-- **Claude Desktop**, en modo **Cowork**.
-- **ChatGPT Desktop**, con **Codex**.
+- **Claude Code**: in the terminal, in the **Code** tab of the Claude desktop app, or in the cloud at [claude.ai/code](https://claude.ai/code). It reads `AGENTS.md` from version 2.1.277; with an older one, create a `CLAUDE.md` whose only line is `@AGENTS.md`.
+- **Claude Desktop**, in **Cowork** mode.
+- **ChatGPT Desktop**, with **Codex**.
 
-Para comprobar las sesiones y crear la guía, la IA usa un pequeño script de Python: necesitas Python 3 y `pip install pyyaml`.
+To check sessions and build the guide, the AI uses a small Python script: you need Python 3 and `pip install pyyaml`.
 
-## 1. Descárgalo
+## 1. Download it
 
-- Con git: `git clone <url-de-este-repositorio> entrenamiento-personalizado`
-- Sin git: en GitHub, botón **Code → Download ZIP**, y descomprímelo.
+- With git: `git clone <this-repository-url> entrenamiento-personalizado`
+- Without git: on GitHub, **Code → Download ZIP**, and unzip it. No GitHub account needed.
 
-Tu copia tendrá tus datos de salud: si la guardas en GitHub, que sea un repositorio **privado**.
+Your copy will hold your health data: if you keep it on GitHub, make the repository **private**.
 
-## 2. Ábrelo con tu IA
+## 2. Open it with your AI
 
-- **Claude Code**: en la terminal, entra en la carpeta, `pip install pyyaml` y `claude`. En la app de escritorio, pestaña Code, abre la carpeta. En la nube, abre una sesión con tu repositorio de GitHub.
-- **Claude Desktop (Cowork)**: abre Cowork y elige la carpeta del proyecto como carpeta de trabajo.
-- **ChatGPT Desktop (Codex)**: en Codex, añade la carpeta como proyecto. Codex lee `AGENTS.md`, donde están las instrucciones del coach.
+- **Claude Code**: in the terminal, go into the folder, run `pip install pyyaml` and `claude`. In the desktop app's Code tab, open the folder. In the cloud, start a session with your GitHub repository.
+- **Claude Desktop (Cowork)**: open Cowork and choose the project folder as the working folder.
+- **ChatGPT Desktop (Codex)**: in Codex, add the folder as a project. Codex reads `AGENTS.md`, where the coach's instructions live.
 
-## 3. Date de alta · `/alta`
+## 3. Get started · `/onboard`
 
-Escribe `/alta` (o "quiero empezar"). Son 5 bloques de preguntas cortas; contesta como hablarías, por texto o por voz:
+Type `/onboard` (or "I want to start"). There are 5 short blocks of questions; answer the way you'd talk, typing or by voice:
 
-1. Qué quieres conseguir y para cuándo.
-2. Qué días y cuánto tiempo tienes.
-3. Qué actividad haces ahora. Es lo más importante: el plan empieza desde ahí.
-4. Salud: lesiones, cosas que no quieres hacer y 6 preguntas rápidas. Si respondes que sí a alguna, primero el médico y luego el plan.
-5. Dónde entrenas y con qué: casa, gimnasio o parque; mancuernas, bandas, barras o nada.
+1. What you want to achieve and by when.
+2. Which days and how much time you have.
+3. What activity you do now. It's the most important part: the plan starts from there.
+4. Health: injuries, things you don't want to do and 6 quick questions. If you answer yes to any of them, the doctor comes first and then the plan.
+5. Where you train and with what: home, gym or park; dumbbells, bands, bars or nothing.
 
-## 4. Deja las rutinas en marcha · `/rutinas`
+## 4. Switch on the routines · `/routines`
 
-Son tres tareas programadas:
+They are three scheduled tasks:
 
-| Tarea | Cuándo | Instrucción |
+| Task | When | Instruction |
 |---|---|---|
-| Entreno · feedback | Cada día, unas 2 h después de tu hora de entreno | `rutina feedback` |
-| Entreno · plan | Cada día, 1 h después de la de feedback | `rutina plan` |
-| Entreno · test | Cada lunes por la mañana; solo actúa cada 8 semanas | `rutina test` |
+| Training · feedback | Every day, about 2 h after your training time | `routine feedback` |
+| Training · plan | Every day, 1 h after the feedback one | `routine plan` |
+| Training · test | Every Monday morning; only acts every 8 weeks | `routine test` |
 
-**La forma fácil:** escribe `/rutinas` (o "configura las rutinas"). La IA te propone las horas, te pregunta si te van bien y crea las tres tareas. Funciona en Claude Code y en Codex, que pueden crear tareas programadas desde el chat; en Cowork, usa "Create with Claude" (abajo).
+**The easy way:** type `/routines` (or "set up the routines"). The AI suggests times, asks whether they suit you and creates the three tasks. It works in Claude Code and in Codex, which can create scheduled tasks from the chat; in Cowork, use "Create with Claude" (below).
 
-**A mano**, en cada aplicación (los nombres de los botones pueden variar con la versión o el idioma):
+**By hand**, in each app (button names may vary by version or language):
 
-**Claude Code, en tu ordenador** (pestaña Code de la app de escritorio)
+**Claude Code, on your computer** (Code tab of the desktop app)
 1. **Scheduled** → **New task** → **Set up manually**.
-2. Nombre e instrucción de la tabla. En **Advanced settings**, activa **Only on this computer** y elige la carpeta del proyecto en **Local folder**.
-3. En **Trigger**: **Daily** (feedback y plan) o **Weekly** (test), a su hora. Pulsa **Create**.
-4. Pulsa **Run now** una vez en cada tarea y aprueba con "always allow" lo que pida; así no volverá a preguntar.
-5. Solo funciona con la app abierta y el ordenador despierto: activa **Keep computer awake** en los ajustes.
+2. Name and instruction from the table. Under **Advanced settings**, turn on **Only on this computer** and choose the project folder in **Local folder**.
+3. Under **Trigger**: **Daily** (feedback and plan) or **Weekly** (test), at its time. Click **Create**.
+4. Click **Run now** once on each task and approve what it asks with "always allow"; that way it won't ask again.
+5. It only works with the app open and the computer awake: turn on **Keep computer awake** in the settings.
 
-Más información: [tareas programadas en el escritorio](https://code.claude.com/docs/en/desktop-scheduled-tasks).
+More information: [desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks).
 
-**Claude Code, en la nube** (funciona con el ordenador apagado; necesita tu repositorio en GitHub, privado)
-1. Entra en [claude.ai/code/routines](https://claude.ai/code/routines) → **New task** → **Set up manually** (o `/schedule` en la terminal, o en la app: Code → Scheduled → New task → Cloud).
-2. Elige tu repositorio, pon nombre, instrucción y frecuencia (**Daily** o **Weekly**). Las horas en punto pueden retrasarse unos minutos: mejor 21:05 que 21:00.
-3. Cada ejecución abre una sesión nueva. Para contestar al feedback, abre la sesión de hoy.
-4. Las rutinas guardan los cambios en `main`. Si los ves en ramas `claude/…`, revisa los permisos de push de la tarea.
+**Claude Code, in the cloud** (works with the computer off; needs your repository on GitHub, private)
+1. Go to [claude.ai/code/routines](https://claude.ai/code/routines) → **New task** → **Set up manually** (or `/schedule` in the terminal, or in the app: Code → Scheduled → New task → Cloud).
+2. Choose your repository, then the name, instruction and frequency (**Daily** or **Weekly**). Times exactly on the hour can run a few minutes late: 21:05 is better than 21:00.
+3. Each run opens a new session. To answer the feedback, open today's session.
+4. The routines save their changes to `main`. If you see them on `claude/…` branches, check the task's push permissions.
 
-Más información: [tareas programadas en la nube](https://code.claude.com/docs/en/routines).
+More information: [cloud scheduled tasks](https://code.claude.com/docs/en/routines).
 
 **Claude Desktop (Cowork)**
-1. En la barra lateral, **Scheduled** → **New task**.
-2. **Create with Claude**: dile que configure las rutinas del entrenador; te preguntará lo necesario y te propondrá las tres. O **Set up manually**: nombre, instrucción, frecuencia (**Daily** o **Weekly**) y, como carpeta de trabajo, la del proyecto.
-3. Al elegir carpeta se activa **Require this computer**: el ordenador tiene que estar encendido y la app abierta.
-4. Si no te aparece la opción de carpeta, usa la pestaña Code (Claude Code, en tu ordenador).
+1. In the sidebar, **Scheduled** → **New task**.
+2. **Create with Claude**: ask it to set up the coach's routines; it will ask what it needs and propose all three. Or **Set up manually**: name, instruction, frequency (**Daily** or **Weekly**) and, as the working folder, the project folder.
+3. Choosing a folder turns on **Require this computer**: the computer has to be on and the app open.
+4. If the folder option doesn't appear, use the Code tab (Claude Code, on your computer).
 
-Más información: [tareas programadas en Cowork](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-cowork).
+More information: [scheduled tasks in Cowork](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-cowork).
 
 **ChatGPT Desktop (Codex)**
-1. En la barra lateral, **Scheduled** → nueva tarea. También puedes pedírselo en un chat de Codex dentro del proyecto.
-2. Elige el proyecto (la carpeta), la instrucción y la frecuencia (diaria o semanal).
-3. Elige trabajar **en local**, no en un *worktree*: si no, los cambios se quedan en una copia aparte y no se acumulan.
-4. El ordenador tiene que estar encendido y la app abierta; en Mac, activa **Prevent sleep while running**.
-5. En los ajustes de aprobación de Codex, deja que edite archivos y ejecute `python3 scripts/coach.py` sin pedir permiso cada vez.
+1. In the sidebar, **Scheduled** → new task. You can also ask for it in a Codex chat inside the project.
+2. Choose the project (the folder), the instruction and the frequency (daily or weekly).
+3. Choose to work **locally**, not in a *worktree*: otherwise the changes stay in a separate copy and don't build up.
+4. The computer has to be on and the app open; on a Mac, turn on **Prevent sleep while running**.
+5. In Codex's approval settings, let it edit files and run `python3 scripts/coach.py` without asking every time.
 
-Más información: [tareas programadas en ChatGPT y Codex](https://learn.chatgpt.com/docs/automations).
+More information: [scheduled tasks in ChatGPT and Codex](https://learn.chatgpt.com/docs/automations).
 
-**En todas:** activa las notificaciones de la aplicación para enterarte cuando la rutina de feedback te pregunte. Contesta en la conversación de esa tarea; si tu aplicación no deja responder ahí, abre una conversación en el proyecto y di "feedback".
+**In all of them:** turn on the app's notifications so you know when the feedback routine asks you something. Answer in that task's conversation; if your app doesn't let you reply there, open a conversation in the project and say "feedback".
 
-## 5. Entrena con la guía
+## 5. Train with the guide
 
-Cada noche, la rutina de plan prepara la sesión de mañana y comprueba que cabe en tu tiempo, que usa tu material y que no incluye nada que no puedas hacer. Si tu aplicación publica artefactos (Claude), te llega un enlace para abrirla en el móvil; si no, está en `sessions/AAAA-MM-DD.html`.
+Every evening, the plan routine prepares tomorrow's session and checks that it fits your time, uses your equipment and includes nothing you can't do. If your app publishes artifacts (Claude), you get a link to open it on your phone; if not, it's in `sessions/YYYY-MM-DD.html`.
 
-- Pulsa **Empezar** y la guía te lleva ejercicio a ejercicio.
-- Cada ejercicio trae **Cómo se hace** paso a paso, una versión más fácil por si no te sale y un enlace a vídeos.
-- **Ver el movimiento y los músculos**: un monigote animado te enseña la técnica (por ejemplo, «Brazos estirados» → «Barbilla por encima de la barra») y colorea los músculos que trabajan. Durante el descanso te enseña el siguiente ejercicio. Si tu móvil tiene activado «reducir movimiento», verás las posiciones quietas.
-- El esfuerzo se explica con palabras: "para cuando sientas que podrías hacer 2 más".
-- Pulsa **Hecho** al terminar cada serie y apunta cuántas repeticiones hiciste con **−** y **+**.
-- Los descansos cuentan solos. 10 segundos antes de que acaben te avisa **en voz** de lo que viene, por ejemplo: «Prepárate para la siguiente serie: Dominadas, de 3 a 5 repeticiones». Al final suena un pitido en 3-2-1 y vibra. Puedes sumar o quitar 15 segundos, pausar o saltarlos.
-- **Sonido no** quita pitidos y voz; el aviso sigue apareciendo en pantalla.
-- La pantalla no se apaga mientras entrenas (si tu navegador lo permite).
-- Si la app donde la abres no ejecuta la parte interactiva (por ejemplo, la vista previa de ChatGPT en el móvil), verás una versión fija con todo: ejercicios, pasos, repeticiones, descansos y el monigote en sus posiciones. Para el temporizador y la voz, ábrela con el navegador (Safari o Chrome).
-- Al acabar, la guía te enseña tus repeticiones de cada serie.
+- Tap **Start** and the guide takes you exercise by exercise.
+- Each exercise comes with **How to do it** step by step, an easier version in case you can't do it, and a link to videos.
+- **See the movement and the muscles**: an animated stick figure shows you the technique (for example, "Arms straight" → "Chin over the bar") and colours the muscles worked. During rests it shows you the next exercise. If your phone has "reduce motion" turned on, you'll see the positions standing still.
+- Effort is explained in words: "stop when you feel you could do 2 more".
+- Tap **Done** after each set and log how many reps you did with **−** and **+**.
+- Rests count down on their own. 10 seconds before the end it tells you **out loud** what's next, for example: "Get ready for the next set: Pull-ups, 3 to 5 reps". Then it beeps 3-2-1 and vibrates. You can add or remove 15 seconds, pause or skip them.
+- **Sound off** turns off the beeps and the voice; the heads-up still appears on screen.
+- The screen stays on while you train (if your browser allows it).
+- If the app you open it in doesn't run the interactive part (for example, ChatGPT's preview on a phone), you'll see a fixed version with everything: exercises, steps, reps, rests and the stick figure in its positions. For the timer and the voice, open it in a browser (Safari or Chrome).
+- At the end, the guide shows the reps you did in each set.
 
-## 6. Cuéntale cómo fue
+## 6. Tell it how it went
 
-Unas horas después de tu entreno, la rutina de feedback te pregunta cómo te fue: si la hiciste entera, cuánto te costó, si te dolió algo y tus repeticiones (las tienes al final de la guía). Contesta en esa conversación, escribiendo o por voz. Con eso guarda tu feedback y ajusta la sesión siguiente.
+A few hours after your training, the feedback routine asks how it went: whether you did all of it, how hard it was, whether anything hurt and your reps (they're at the end of the guide). Answer in that conversation, typing or by voice. With that it saves your feedback and adjusts the next session.
 
-Si quieres contárselo antes, escribe `/feedback`.
+If you want to tell it sooner, type `/feedback`.
 
-## 7. Tests cada 2 meses
+## 7. Tests every 2 months
 
-La rutina de test mira cada lunes si toca. Cuando toca (8 semanas después del último), te prepara el día de test: 3–5 pruebas sencillas, como cuántas flexiones haces seguidas o cuánto aguantas en plancha, con cómo hacer cada una. Ese día la guía te pide los resultados y la rutina de feedback los guarda en `tests.json`, uno detrás de otro.
+The test routine checks every Monday whether a test is due. When it is (8 weeks after the last one), it prepares the test day: 3–5 simple tests, such as how many push-ups you can do in a row or how long you can hold a plank, with how to do each one. On that day the guide asks for your results and the feedback routine saves them in `tests.json`, one after another.
 
-Para ver tu progreso, pídeselo al coach ("enséñame mi progreso") o ejecuta:
+To see your progress, ask the coach ("show me my progress") or run:
 
 ```bash
 python3 scripts/coach.py progress
 ```
 
 ```
-Test                   2026-10-04  2026-11-15         Cambio
-─────────────────────  ──────────  ──────────  ─────────────
-Pulso en reposo (ppm)          62          60    -2 (-3 %) ✓
-Dominadas (rep.)                3           5   +2 (+67 %) ✓
-Flexiones (rep.)               22          27   +5 (+23 %) ✓
-Plancha (s)                    70          95  +25 (+36 %) ✓
+Test                      2026-10-04  2026-11-15         Change
+────────────────────────  ──────────  ──────────  ─────────────
+Resting heart rate (bpm)          62          60    -2 (-3 %) ✓
+Pull-ups (reps)                    3           5   +2 (+67 %) ✓
+Push-ups (reps)                   22          27   +5 (+23 %) ✓
+Plank (s)                         70          95  +25 (+36 %) ✓
 ```
 
-## El esfuerzo, del 1 al 10
+## Effort, from 1 to 10
 
-| Esfuerzo | Cómo se siente | Hablando | En ejercicios de fuerza |
+| Effort | How it feels | Talking | In strength exercises |
 |---|---|---|---|
-| 1–2 | Muy fácil | Podrías ir cantando | — |
-| 3–4 | Suave | Charlas con frases largas | Te sobran muchas repeticiones |
-| 5–6 | Moderado | Hablas con frases cortas | Podrías hacer 4–5 más |
-| 7–8 | Duro | Solo te salen unas palabras | Podrías hacer 2–3 más |
-| 9 | Muy duro | Casi no puedes hablar | Podrías hacer 1 más |
-| 10 | Máximo | Imposible | No sale ni una más |
+| 1–2 | Very easy | You could sing | — |
+| 3–4 | Easy | You chat in full sentences | Plenty of reps left |
+| 5–6 | Moderate | You talk in short sentences | You could do 4–5 more |
+| 7–8 | Hard | Only a few words come out | You could do 2–3 more |
+| 9 | Very hard | You can barely talk | You could do 1 more |
+| 10 | All-out | Impossible | Not a single one more |
 
-## Preguntas frecuentes
+## Questions
 
-**No conozco los ejercicios.** No hace falta: cada uno trae los pasos para hacerlo, un monigote que te enseña el movimiento y los músculos que trabajan, el error típico, una versión más fácil y un enlace a vídeos.
+**I don't know the exercises.** You don't need to: each one comes with the steps to do it, a stick figure showing the movement and the muscles worked, the common mistake, an easier version and a link to videos.
 
-**Me duele algo.** Si es leve (hasta 3 de 10) y no va a más, puedes seguir. Si va a más o es fuerte, para, usa la versión más fácil y cuéntalo en el feedback. Si es dolor en el pecho, mareo o falta de aire, para y ve al médico.
+**Something hurts.** If it's mild (up to 3 out of 10) and not getting worse, you can carry on. If it's getting worse or it's strong, stop, use the easier version and mention it in the feedback. If it's chest pain, dizziness or shortness of breath, stop and see a doctor.
 
-**No contesté al feedback.** No pasa nada: la sesión siguiente se prepara igual, con prudencia.
+**I didn't answer the feedback.** No problem: the next session is prepared anyway, cautiously.
 
-**Me salté un día.** No se recupera haciendo dos sesiones juntas: se sigue donde lo dejaste.
+**I missed a day.** You don't make it up with two sessions at once: you carry on where you left off.
 
-**Cambian mis objetivos, mis horarios o mi material.** Escribe `/alta` y dile qué ha cambiado. Si cambian tus horas de entreno, escribe `/rutinas` para moverlas.
+**My goals, schedule or equipment change.** Type `/onboard` and tell it what has changed. If your training times change, type `/routines` to move them.
 
-**¿Dónde están mis datos?** En los archivos de la raíz: `goals.yaml`, `athlete.yaml`, `material.yaml`, `tests.json`, `plan.yaml` y la carpeta `sessions/`. Son texto: puedes abrirlos y leerlos.
+**Do I need GitHub?** No. Everything works on a folder on your computer with any of the three apps. GitHub is only needed for routines in the Claude Code cloud (with the computer off). Without it, keep the folder in iCloud Drive, Google Drive or OneDrive so you have a backup.
 
-## Ejemplo
+**Where is my data?** In the files at the root: `goals.yaml`, `athlete.yaml`, `material.yaml`, `tests.json`, `plan.yaml` and the `sessions/` folder. They're plain text: you can open and read them.
 
-`examples/alex/` es un atleta ficticio completo: perfil, dos tests, el bloque actual, una sesión hecha, la sesión de mañana («Barras del parque») y un día de test. Para ver su guía:
+## Example
+
+`examples/alex/` is a complete fictional athlete: profile, two tests, the current block, a finished session, tomorrow's session ("Park bars") and a test day. To see their guide:
 
 ```bash
 python3 scripts/coach.py render 2026-11-29 --root examples/alex
-# abre examples/alex/sessions/2026-11-29.html en el navegador
+# open examples/alex/sessions/2026-11-29.html in the browser
 ```
 
-## Estructura
+## Structure
 
 ```
-AGENTS.md            instrucciones del coach (las leen Claude Code, Codex y otras IA)
-goals.yaml           objetivo principal, secundarios, plazo y tiempo
-athlete.yaml         actividad actual, experiencia, salud y datos básicos
-material.yaml        lugares y material de cada uno
-tests.json           tests elegidos, nivel e historial de resultados
-plan.yaml            bloque actual (8 semanas) y semana tipo
-sessions/            una sesión por día: plan + feedback (.yaml) y guía (.html)
-coach/               método y flujos: alta, test, plan, feedback y rutinas
-templates/           formato de la sesión, guía HTML y monigotes (figures.json)
-scripts/coach.py     comprobar sesiones, crear la guía y ver el progreso
-examples/alex/       atleta de ejemplo
-.claude/skills/      comandos /alta /test /plan /feedback /rutinas
+AGENTS.md            the coach's instructions (read by Claude Code, Codex and other AIs)
+goals.yaml           main goal, secondary goals, deadline and time
+athlete.yaml         current activity, experience, health and basic data
+material.yaml        places and the equipment at each
+tests.json           chosen tests, level and history of results
+plan.yaml            current block (8 weeks) and typical week
+sessions/            one session per day: plan + feedback (.yaml) and guide (.html)
+coach/               method and flows: onboarding, test, plan, feedback and routines
+templates/           session format, HTML guide and stick figures (figures.json)
+scripts/coach.py     checks sessions, builds the guide and shows progress
+examples/alex/       example athlete
+.claude/skills/      commands /onboard /test /plan /feedback /routines
 ```
 
-`scripts/coach.py check` comprueba antes de entregar una sesión: perfil completo y cribado de salud, día y duración, lugar y material, ejercicios a evitar, que cada ejercicio tenga sus pasos, cuánto hacer y su monigote, palabras técnicas sin explicar, subidas de peso de más del 10 % y carga semanal. Si hay errores, `render` no crea la guía.
+`scripts/coach.py check` checks a session before it's delivered: complete profile and health screening, day and duration, place and equipment, exercises to avoid, that every exercise has its steps, how much to do and its stick figure, unexplained technical words, weight jumps over 10 % and weekly load. If there are errors, `render` doesn't build the guide.
 
-## Aviso
+## Disclaimer
 
-Son pautas generales de entrenamiento para adultos; no sustituyen a un médico ni a un profesional del ejercicio. Ante dolor, mareo o cualquier duda de salud, para y consulta.
+These are general training guidelines for adults; they don't replace a doctor or an exercise professional. If you feel pain, dizziness or have any doubt about your health, stop and get advice.
 
-## Licencia
+## License
 
 [MIT](LICENSE)

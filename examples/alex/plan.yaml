@@ -1,23 +1,23 @@
-# Ejemplo ficticio · ver plan.yaml en la raíz para la plantilla comentada
+# Fictional example · see plan.yaml at the root for the commented template
 
 block:
-  name: Fuerza de tirón · bloque 2
+  name: Pulling strength · block 2
   start: 2026-11-16
   weeks: 6
   deload_weeks: [4]
-  goal: 4 rondas de 5 dominadas; mantener la potencia en la bici
+  goal: 4 rounds of 5 pull-ups; keep the bike power
 
 week:
-  mar: {focus: "Bici: intervalos (el 01/12, test de potencia)", place: casa, effort: 7}
-  jue: {focus: "Barras del parque: tirar, empujar y piernas", place: parque, effort: 7}
-  sab: {focus: "Bici larga a ritmo de charla", place: casa, effort: 4}
-  dom: {focus: "Barras del parque: tirar, empujar y abdomen", place: parque, effort: 7}
+  tue: {focus: "Bike: intervals (power test on 1 December)", place: home, effort: 7}
+  thu: {focus: "Park bars: pulling, pushing and legs", place: park, effort: 7}
+  sat: {focus: "Long bike ride at chatting pace", place: home, effort: 4}
+  sun: {focus: "Park bars: pulling, pushing and abs", place: park, effort: 7}
 
 progression:
-  - "Dominadas: rango 3–5; cuando salgan 5 en las 4 rondas con esfuerzo ≤ 8, pasar a 4–6"
-  - "Fondos y flexiones: al llegar al máximo del rango en todas las rondas, versión más difícil (pies más altos, bajar más lento)"
-  - "Bici: +5 % de tiempo en los intervalos cada semana"
-  - "Semana 4: semana suave (−30 % de series y minutos)"
+  - "Pull-ups: range 3–5; when all 4 rounds reach 5 at effort ≤ 8, move to 4–6"
+  - "Dips and push-ups: when every round reaches the top of the range, a harder version (feet higher, lowering more slowly)"
+  - "Bike: +5 % of interval time each week"
+  - "Week 4: easy week (−30 % of sets and minutes)"
 
 history:
-  - {name: Fuerza de tirón · bloque 1, start: 2026-10-05, weeks: 6, result: "Dominadas de 3 a 5 seguidas; flexiones de 22 a 27"}
+  - {name: Pulling strength · block 1, start: 2026-10-05, weeks: 6, result: "Pull-ups from 3 to 5 in a row; push-ups from 22 to 27"}

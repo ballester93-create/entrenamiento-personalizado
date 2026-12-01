@@ -1,8 +1,8 @@
 ---
 name: feedback
-description: Encuesta de un minuto después de entrenar: el atleta contesta en la conversación, por texto o voz (también con la rutina diaria «rutina feedback»). Guarda el feedback en la sesión, añade resultados de test a tests.json, actualiza lesiones si hace falta y dice qué cambia la próxima vez. Úsala al terminar de entrenar.
+description: One-minute check-in after training: the athlete answers in the conversation, by text or voice (also through the daily «routine feedback» routine). Saves the feedback in the session, adds test results to tests.json, updates injuries if needed and says what changes next time. Use it after training.
 ---
 
-Lee y sigue `coach/feedback.md` de principio a fin. Reglas generales en `AGENTS.md`; método en `coach/metodo.md`.
+Read and follow `coach/feedback.md` from start to finish. General rules in `AGENTS.md`; method in `coach/method.md`.
 
-Lo que ha enviado el atleta (puede estar vacío): $ARGUMENTS
+What the athlete has sent (may be empty): $ARGUMENTS

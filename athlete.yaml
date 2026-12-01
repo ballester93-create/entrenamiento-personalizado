@@ -1,41 +1,41 @@
-# Atleta · lo rellena /alta (coach/alta.md)
+# Athlete · filled in by /onboard (coach/onboarding.md)
 
 name:
 
 basics:
   age:
   height_cm:
-  weight_kg:            # solo si el objetivo lo necesita
-  sex:                  # opcional: solo para comparar con tablas de referencia
+  weight_kg:            # only if the goal needs it
+  sex:                  # optional: only used to compare with reference tables
 
-# Qué haces ahora (último mes). Lo más importante: fija desde dónde empiezas.
-# [] si no haces nada.
+# What you do now (last month). The most important part: it sets where you start from.
+# [] if you do nothing.
 current_activity:
-#  - activity: caminar
+#  - activity: walking
 #    times_per_week: 3
 #    minutes: 30
-#    effort: 3          # cuánto cuesta, del 1 (nada) al 10 (lo máximo)
+#    effort: 3          # how hard it feels, from 1 (nothing) to 10 (the most you can do)
 
 experience:
-  level:                # nunca | lo_dejo | regular
-  detail:               # qué hacías o haces, y cuándo lo dejaste o desde cuándo
+  level:                # never | stopped | regular
+  detail:               # what you did or do, and when you stopped or since when
 
 health:
-  # Cribado. Cualquier true → primero el médico, luego el plan.
+  # Screening. Any true → doctor first, then the plan.
   screening:
-    heart_condition:        # ¿problema de corazón diagnosticado?
-    chest_pain:             # ¿dolor u opresión en el pecho, en reposo o con esfuerzo?
-    high_blood_pressure:    # ¿tensión alta?
-    dizziness_or_fainting:  # ¿mareos con pérdida de equilibrio o desmayos en el último año?
-    pregnancy:              # ¿embarazo, o parto en los últimos 6 meses?
-    medication:             # ¿medicación habitual por alguna enfermedad?
-  medical_clearance:        # solo si hay algún true
-    cleared:                # true cuando el médico da el visto bueno
+    heart_condition:        # diagnosed heart condition?
+    chest_pain:             # chest pain or tightness, at rest or during effort?
+    high_blood_pressure:    # high blood pressure?
+    dizziness_or_fainting:  # dizziness with loss of balance, or fainting in the last year?
+    pregnancy:              # pregnant, or given birth in the last 6 months?
+    medication:             # regular medication for an illness?
+  medical_clearance:        # only if there's any true
+    cleared:                # true when the doctor gives the go-ahead
     date:
     restrictions:
   injuries: []
-  #  - area: zona lumbar
-  #    detail: molestia 2/10 tras muchas horas de silla; no baja a la pierna
+  #  - area: lower back
+  #    detail: 2/10 discomfort after many hours sitting; doesn't go down the leg
   #    since: 2025-06
-  avoid: []                 # ejercicios que no puedes o no quieres hacer (nombres cortos)
+  avoid: []                 # exercises you can't or don't want to do (short names)
   notes:

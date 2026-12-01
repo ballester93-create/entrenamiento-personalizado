@@ -1,234 +1,295 @@
 {
-  "_info": "Monigotes de la guía. Vista lateral mirando a la derecha; suelo en y = 0 (y negativa = arriba). Ángulos en grados: 0 = arriba, 90 = adelante, 180 = abajo, 270 = atrás. 'at' es la posición del punto raíz (root). Los campos *T fijan la muñeca o el tobillo en un punto (el brazo o la pierna se ajustan solos). El orden de 'figures' importa: el primer 'keywords' que encaja con el nombre del ejercicio decide el monigote si la sesión no indica 'figure'.",
+  "_info": "Stick figures for the guide. Side view, facing right; the floor is at y = 0 (negative y = up). Angles in degrees: 0 = up, 90 = forward, 180 = down, 270 = back. 'at' is the position of the root point (root). The *T fields pin the wrist or ankle to a point (the arm or leg adjusts itself). The order of 'figures' matters: when a session gives no 'figure', the first figure whose 'keywords' match the exercise name is used (keywords are regular expressions over the lowercase name without accents; Spanish keywords are kept too).",
   "muscles": {
-    "pecho":      {"name": "Pecho", "seg": "torso", "a": 0.62, "b": 0.9, "side": -1},
-    "espalda":    {"name": "Espalda alta (dorsales)", "seg": "torso", "a": 0.5, "b": 0.92, "side": 1},
-    "lumbares":   {"name": "Espalda baja (lumbares)", "seg": "torso", "a": 0.08, "b": 0.42, "side": 1},
-    "abdomen":    {"name": "Abdomen", "seg": "torso", "a": 0.12, "b": 0.58, "side": -1},
-    "hombros":    {"name": "Hombros", "seg": "uarm", "a": 0.0, "b": 0.3, "side": 0},
-    "biceps":     {"name": "Bíceps (delante del brazo)", "seg": "uarm", "a": 0.32, "b": 0.88, "side": 1},
-    "triceps":    {"name": "Tríceps (detrás del brazo)", "seg": "uarm", "a": 0.32, "b": 0.88, "side": -1},
-    "antebrazos": {"name": "Antebrazos (agarre)", "seg": "farm", "a": 0.1, "b": 0.75, "side": 0},
-    "gluteos":    {"name": "Glúteos", "seg": "thigh", "a": 0.0, "b": 0.3, "side": -1},
-    "cuadriceps": {"name": "Cuádriceps (delante del muslo)", "seg": "thigh", "a": 0.22, "b": 0.86, "side": 1},
-    "isquios":    {"name": "Isquiotibiales (detrás del muslo)", "seg": "thigh", "a": 0.32, "b": 0.86, "side": -1},
-    "gemelos":    {"name": "Gemelos", "seg": "shin", "a": 0.1, "b": 0.5, "side": -1}
+    "chest": {"name": "Chest", "seg": "torso", "a": 0.62, "b": 0.9, "side": -1},
+    "upper_back": {"name": "Upper back (lats)", "seg": "torso", "a": 0.5, "b": 0.92, "side": 1},
+    "lower_back": {"name": "Lower back", "seg": "torso", "a": 0.08, "b": 0.42, "side": 1},
+    "abs": {"name": "Abs", "seg": "torso", "a": 0.12, "b": 0.58, "side": -1},
+    "shoulders": {"name": "Shoulders", "seg": "uarm", "a": 0.0, "b": 0.3, "side": 0},
+    "biceps": {"name": "Biceps (front of the arm)", "seg": "uarm", "a": 0.32, "b": 0.88, "side": 1},
+    "triceps": {"name": "Triceps (back of the arm)", "seg": "uarm", "a": 0.32, "b": 0.88, "side": -1},
+    "forearms": {"name": "Forearms (grip)", "seg": "farm", "a": 0.1, "b": 0.75, "side": 0},
+    "glutes": {"name": "Glutes (buttocks)", "seg": "thigh", "a": 0.0, "b": 0.3, "side": -1},
+    "quads": {"name": "Quads (front of the thigh)", "seg": "thigh", "a": 0.22, "b": 0.86, "side": 1},
+    "hamstrings": {"name": "Hamstrings (back of the thigh)", "seg": "thigh", "a": 0.32, "b": 0.86, "side": -1},
+    "calves": {"name": "Calves", "seg": "shin", "a": 0.1, "b": 0.5, "side": -1}
   },
   "figures": {
     "scap_pull": {
-      "name": "Bajar los hombros colgado", "keywords": ["bajar los hombros", "retraccion", "escapul"],
-      "muscles": ["espalda", "antebrazos"], "root": "hip",
+      "name": "Shoulder pulls while hanging",
+      "keywords": ["scap", "shoulder pull", "shoulders down", "bajar los hombros", "retraccion", "escapul"],
+      "muscles": ["upper_back", "forearms"],
+      "root": "hip",
       "props": [{"t": "floor"}, {"t": "line", "p": [4, -200, 32, -200], "w": 4}],
       "frames": [
-        {"at": [8, -93], "torso": -2, "shrug": 6, "wristT": [18, -200], "thigh": 182, "shin": 178, "foot": 125, "label": "Hombros sueltos, cerca de las orejas"},
-        {"at": [8, -99], "torso": -2, "shrug": 0, "wristT": [18, -200], "thigh": 182, "shin": 178, "foot": 125, "label": "Baja los hombros sin doblar los codos"}
+        {"at": [8, -93], "torso": -2, "shrug": 6, "wristT": [18, -200], "thigh": 182, "shin": 178, "foot": 125, "label": "Shoulders loose, close to your ears"},
+        {"at": [8, -99], "torso": -2, "shrug": 0, "wristT": [18, -200], "thigh": 182, "shin": 178, "foot": 125, "label": "Pull your shoulders down without bending your elbows"}
       ]
     },
     "knee_raise_hang": {
-      "name": "Rodillas al pecho colgado", "keywords": ["rodillas al pecho", "elevaciones? de (rodillas|piernas)"],
-      "muscles": ["abdomen", "antebrazos"], "root": "hip",
+      "name": "Hanging knee raises",
+      "keywords": ["knee raise", "knees to (the |your )?chest", "leg raise", "rodillas al pecho", "elevaciones? de (rodillas|piernas)"],
+      "muscles": ["abs", "forearms"],
+      "root": "hip",
       "props": [{"t": "floor"}, {"t": "line", "p": [4, -200, 32, -200], "w": 4}],
       "frames": [
-        {"at": [8, -99], "torso": -2, "wristT": [18, -200], "thigh": 182, "shin": 180, "foot": 125, "label": "Colgado, piernas abajo"},
-        {"at": [10, -100], "torso": -6, "wristT": [18, -200], "thigh": 70, "shin": 160, "foot": 120, "label": "Sube las rodillas al pecho, sin balancearte"}
+        {"at": [8, -99], "torso": -2, "wristT": [18, -200], "thigh": 182, "shin": 180, "foot": 125, "label": "Hanging, legs down"},
+        {"at": [10, -100], "torso": -6, "wristT": [18, -200], "thigh": 70, "shin": 160, "foot": 120, "label": "Bring your knees to your chest, no swinging"}
       ]
     },
     "pullup": {
-      "name": "Dominada", "keywords": ["dominad"],
-      "muscles": ["espalda", "biceps", "antebrazos"], "root": "hip", "bendArm": "down",
+      "name": "Pull-up",
+      "keywords": ["pull ?-?ups?", "chin ?-?ups?", "dominad"],
+      "muscles": ["upper_back", "biceps", "forearms"],
+      "root": "hip",
+      "bendArm": "down",
       "props": [{"t": "floor"}, {"t": "line", "p": [4, -200, 32, -200], "w": 4}],
       "frames": [
-        {"at": [8, -99], "torso": -2, "wristT": [18, -200], "thigh": 176, "shin": 212, "foot": 130, "label": "Brazos estirados"},
-        {"at": [6, -146], "torso": -10, "neck": -4, "wristT": [18, -200], "thigh": 176, "shin": 212, "foot": 130, "label": "Barbilla por encima de la barra"}
+        {"at": [8, -99], "torso": -2, "wristT": [18, -200], "thigh": 176, "shin": 212, "foot": 130, "label": "Arms straight"},
+        {"at": [6, -146], "torso": -10, "neck": -4, "wristT": [18, -200], "thigh": 176, "shin": 212, "foot": 130, "label": "Chin over the bar"}
       ]
     },
     "dip": {
-      "name": "Fondos en paralelas", "keywords": ["fondos"],
-      "muscles": ["triceps", "pecho", "hombros"], "root": "hip", "bendArm": "left",
+      "name": "Parallel bar dips",
+      "keywords": ["\\bdips?\\b", "fondos"],
+      "muscles": ["triceps", "chest", "shoulders"],
+      "root": "hip",
+      "bendArm": "left",
       "props": [{"t": "floor"}, {"t": "line", "p": [-30, -110, 40, -110]}, {"t": "line", "p": [-24, -110, -24, 0]}, {"t": "line", "p": [34, -110, 34, 0]}],
       "frames": [
-        {"at": [-0.4, -112], "torso": 5, "wristT": [4, -110], "thigh": 172, "shin": 228, "foot": 120, "label": "Brazos estirados"},
-        {"at": [-25, -91], "torso": 25, "neck": 15, "wristT": [4, -110], "thigh": 172, "shin": 228, "foot": 120, "label": "Baja hasta que el hombro quede a la altura del codo"}
+        {"at": [-0.4, -112], "torso": 5, "wristT": [4, -110], "thigh": 172, "shin": 228, "foot": 120, "label": "Arms straight"},
+        {"at": [-25, -91], "torso": 25, "neck": 15, "wristT": [4, -110], "thigh": 172, "shin": 228, "foot": 120, "label": "Lower until your shoulder is level with your elbow"}
       ]
     },
     "hang": {
-      "name": "Colgado", "keywords": ["colgado"],
-      "muscles": ["antebrazos", "espalda"], "root": "hip",
+      "name": "Dead hang",
+      "keywords": ["\\bhang", "colgado"],
+      "muscles": ["forearms", "upper_back"],
+      "root": "hip",
       "props": [{"t": "floor"}, {"t": "line", "p": [4, -200, 32, -200], "w": 4}],
       "frames": [
-        {"at": [8, -93], "torso": -2, "shrug": 6, "wristT": [18, -200], "thigh": 182, "shin": 178, "foot": 125, "label": "Colgado, hombros sueltos, respira"}
+        {"at": [8, -93], "torso": -2, "shrug": 6, "wristT": [18, -200], "thigh": 182, "shin": 178, "foot": 125, "label": "Hanging, shoulders loose, breathe"}
       ]
     },
     "pushup_feet_up": {
-      "name": "Flexión con los pies en alto", "keywords": ["pies en el banco", "pies elevados", "pies en alto"],
-      "muscles": ["pecho", "triceps", "hombros", "abdomen"], "root": "toe", "bendArm": "up",
+      "name": "Feet-up push-up",
+      "keywords": ["feet (up|elevated|on the bench|on a bench)", "decline push", "pies en el banco", "pies elevados", "pies en alto"],
+      "muscles": ["chest", "triceps", "shoulders", "abs"],
+      "root": "toe",
+      "bendArm": "up",
       "props": [{"t": "floor"}, {"t": "line", "p": [-112, -38, -60, -38]}, {"t": "line", "p": [-106, -38, -106, 0]}, {"t": "line", "p": [-66, -38, -66, 0]}],
       "frames": [
-        {"at": [-80, -39], "foot": 160, "torso": 88.3, "thigh": 268.3, "shin": 268.3, "wristT": [38, -2], "label": "Brazos estirados, cuerpo recto"},
-        {"at": [-80, -39], "foot": 160, "torso": 107, "neck": 98, "thigh": 287, "shin": 287, "wristT": [38, -2], "label": "Baja el pecho cerca del suelo"}
+        {"at": [-80, -39], "foot": 160, "torso": 88.3, "thigh": 268.3, "shin": 268.3, "wristT": [38, -2], "label": "Arms straight, body straight"},
+        {"at": [-80, -39], "foot": 160, "torso": 107, "neck": 98, "thigh": 287, "shin": 287, "wristT": [38, -2], "label": "Lower your chest close to the floor"}
       ]
     },
     "pushup_knees": {
-      "name": "Flexión con las rodillas apoyadas", "keywords": ["flexion(es)? con (las )?rodillas", "rodillas apoyadas"],
-      "muscles": ["pecho", "triceps", "hombros", "abdomen"], "root": "knee", "bendArm": "up",
+      "name": "Knee push-up",
+      "keywords": ["knee push", "push ?-?ups? on (your |the )?knees", "kneeling push", "flexion(es)? con (las )?rodillas", "rodillas apoyadas"],
+      "muscles": ["chest", "triceps", "shoulders", "abs"],
+      "root": "knee",
+      "bendArm": "up",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-40, -3], "shin": 285, "foot": 285, "thigh": 234.6, "torso": 54.6, "wristT": [38, -2], "label": "Brazos estirados, de rodillas a cabeza en línea"},
-        {"at": [-40, -3], "shin": 285, "foot": 285, "thigh": 261.5, "torso": 81.5, "wristT": [38, -2], "label": "Baja el pecho cerca del suelo"}
+        {"at": [-40, -3], "shin": 285, "foot": 285, "thigh": 234.6, "torso": 54.6, "wristT": [38, -2], "label": "Arms straight, knees to head in a line"},
+        {"at": [-40, -3], "shin": 285, "foot": 285, "thigh": 261.5, "torso": 81.5, "wristT": [38, -2], "label": "Lower your chest close to the floor"}
       ]
     },
     "pushup_wall": {
-      "name": "Flexión en la pared", "keywords": ["flexion(es)? (en|contra) (la )?pared"],
-      "muscles": ["pecho", "triceps", "hombros"], "root": "ankle", "bendArm": "down",
+      "name": "Wall push-up",
+      "keywords": ["wall push", "flexion(es)? (en|contra) (la )?pared"],
+      "muscles": ["chest", "triceps", "shoulders"],
+      "root": "ankle",
+      "bendArm": "down",
       "props": [{"t": "floor"}, {"t": "line", "p": [106, 0, 106, -175]}],
       "frames": [
-        {"at": [0, -3], "thigh": 205, "shin": 205, "torso": 25, "foot": 100, "wristT": [104, -114], "label": "Brazos estirados contra la pared"},
-        {"at": [0, -3], "thigh": 215, "shin": 215, "torso": 35, "foot": 100, "wristT": [104, -114], "label": "Acerca el pecho a la pared"}
+        {"at": [0, -3], "thigh": 205, "shin": 205, "torso": 25, "foot": 100, "wristT": [104, -114], "label": "Arms straight against the wall"},
+        {"at": [0, -3], "thigh": 215, "shin": 215, "torso": 35, "foot": 100, "wristT": [104, -114], "label": "Bring your chest toward the wall"}
       ]
     },
     "pushup": {
-      "name": "Flexión", "keywords": ["flexion"],
-      "muscles": ["pecho", "triceps", "hombros", "abdomen"], "root": "toe", "bendArm": "up",
+      "name": "Push-up",
+      "keywords": ["push ?-?ups?", "press ?-?ups?", "flexion"],
+      "muscles": ["chest", "triceps", "shoulders", "abs"],
+      "root": "toe",
+      "bendArm": "up",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-72, -1], "foot": 160, "torso": 70.4, "thigh": 250.4, "shin": 250.4, "wristT": [44, -2], "label": "Brazos estirados, cuerpo recto"},
-        {"at": [-72, -1], "foot": 160, "torso": 89.2, "thigh": 269.2, "shin": 269.2, "wristT": [44, -2], "label": "Baja el pecho cerca del suelo"}
+        {"at": [-72, -1], "foot": 160, "torso": 70.4, "thigh": 250.4, "shin": 250.4, "wristT": [44, -2], "label": "Arms straight, body straight"},
+        {"at": [-72, -1], "foot": 160, "torso": 89.2, "thigh": 269.2, "shin": 269.2, "wristT": [44, -2], "label": "Lower your chest close to the floor"}
       ]
     },
     "side_plank_knees": {
-      "name": "Plancha lateral con rodillas", "keywords": ["plancha lateral con (las )?rodillas"],
-      "muscles": ["abdomen", "hombros"], "root": "knee",
+      "name": "Side plank on your knees",
+      "keywords": ["side plank (on|from) (your |the )?knees", "kneeling side plank", "plancha lateral con (las )?rodillas"],
+      "muscles": ["abs", "shoulders"],
+      "root": "knee",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-30, -3], "shin": 285, "foot": 285, "thigh": 253.5, "torso": 73.5, "uarm": 180, "farm": 90, "uarm2": 0, "farm2": 0, "label": "Cadera arriba, de rodillas a cabeza en línea"}
+        {"at": [-30, -3], "shin": 285, "foot": 285, "thigh": 253.5, "torso": 73.5, "uarm": 180, "farm": 90, "uarm2": 0, "farm2": 0, "label": "Hips up, knees to head in a line"}
       ]
     },
     "side_plank": {
-      "name": "Plancha lateral", "keywords": ["plancha lateral"],
-      "muscles": ["abdomen", "hombros"], "root": "ankle",
+      "name": "Side plank",
+      "keywords": ["side plank", "plancha lateral"],
+      "muscles": ["abs", "shoulders"],
+      "root": "ankle",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-75, -4], "foot": 120, "thigh": 258.8, "shin": 258.8, "torso": 78.8, "uarm": 180, "farm": 90, "uarm2": 0, "farm2": 0, "label": "Cadera arriba, cuerpo recto de pies a cabeza"}
+        {"at": [-75, -4], "foot": 120, "thigh": 258.8, "shin": 258.8, "torso": 78.8, "uarm": 180, "farm": 90, "uarm2": 0, "farm2": 0, "label": "Hips up, body straight from feet to head"}
       ]
     },
     "plank_knees": {
-      "name": "Plancha con rodillas", "keywords": ["plancha con (las )?rodillas"],
-      "muscles": ["abdomen", "hombros"], "root": "knee",
+      "name": "Plank on your knees",
+      "keywords": ["plank (on|from) (your |the )?knees", "kneeling plank", "plancha con (las )?rodillas"],
+      "muscles": ["abs", "shoulders"],
+      "root": "knee",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-30, -3], "shin": 285, "foot": 285, "thigh": 253.5, "torso": 73.5, "uarm": 180, "farm": 90, "label": "Codos bajo los hombros, espalda recta"}
+        {"at": [-30, -3], "shin": 285, "foot": 285, "thigh": 253.5, "torso": 73.5, "uarm": 180, "farm": 90, "label": "Elbows under your shoulders, back straight"}
       ]
     },
     "plank": {
-      "name": "Plancha", "keywords": ["plancha"],
-      "muscles": ["abdomen", "hombros"], "root": "toe",
+      "name": "Plank",
+      "keywords": ["plank", "plancha"],
+      "muscles": ["abs", "shoulders"],
+      "root": "toe",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-75, -1], "foot": 160, "thigh": 262.7, "shin": 262.7, "torso": 82.7, "uarm": 180, "farm": 90, "label": "Cuerpo recto como una tabla"}
+        {"at": [-75, -1], "foot": 160, "thigh": 262.7, "shin": 262.7, "torso": 82.7, "uarm": 180, "farm": 90, "label": "Body straight like a board"}
       ]
     },
     "row_dumbbell": {
-      "name": "Remo con mancuerna apoyado", "keywords": ["remo con mancuerna"],
-      "muscles": ["espalda", "biceps"], "root": "ankle",
+      "name": "Supported dumbbell row",
+      "keywords": ["dumbbell row", "one ?-?arm row", "remo con mancuerna"],
+      "muscles": ["upper_back", "biceps"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "line", "p": [35, -45, 92, -45]}, {"t": "line", "p": [40, -45, 40, 0]}, {"t": "line", "p": [87, -45, 87, 0]}, {"t": "dumbbell", "at": "wrist"}],
       "frames": [
-        {"at": [0, -3], "thigh": 165, "shin": 175, "torso": 70, "neck": 65, "uarm": 180, "farm": 180, "wrist2T": [52, -47], "label": "Espalda recta, brazo estirado hacia el suelo"},
-        {"at": [0, -3], "thigh": 165, "shin": 175, "torso": 70, "neck": 65, "uarm": 250, "farm": 180, "wrist2T": [52, -47], "label": "Tira del codo hacia la cadera"}
+        {"at": [0, -3], "thigh": 165, "shin": 175, "torso": 70, "neck": 65, "uarm": 180, "farm": 180, "wrist2T": [52, -47], "label": "Back straight, arm hanging toward the floor"},
+        {"at": [0, -3], "thigh": 165, "shin": 175, "torso": 70, "neck": 65, "uarm": 250, "farm": 180, "wrist2T": [52, -47], "label": "Pull your elbow toward your hip"}
       ]
     },
     "row_band": {
-      "name": "Remo con banda", "keywords": ["remo"],
-      "muscles": ["espalda", "biceps"], "root": "ankle",
+      "name": "Band row",
+      "keywords": ["\\brows?\\b", "remo"],
+      "muscles": ["upper_back", "biceps"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "line", "p": [100, 0, 100, -150]}, {"t": "circle", "p": [98, -122, 2.5]}, {"t": "band", "at": "wrist", "to": [98, -122]}],
       "frames": [
-        {"at": [0, -3], "thigh": 185, "shin": 175, "torso": 5, "uarm": 92, "farm": 92, "label": "Brazos estirados al frente"},
-        {"at": [0, -3], "thigh": 185, "shin": 175, "torso": 5, "uarm": 195, "farm": 92, "label": "Lleva los codos atrás y junta los omóplatos"}
+        {"at": [0, -3], "thigh": 185, "shin": 175, "torso": 5, "uarm": 92, "farm": 92, "label": "Arms straight out in front"},
+        {"at": [0, -3], "thigh": 185, "shin": 175, "torso": 5, "uarm": 195, "farm": 92, "label": "Pull your elbows back and squeeze your shoulder blades"}
       ]
     },
     "squat_goblet": {
-      "name": "Sentadilla con mancuerna", "keywords": ["sentadilla con mancuerna", "goblet", "sentadilla copa"],
-      "muscles": ["cuadriceps", "gluteos"], "root": "ankle",
+      "name": "Squat holding a dumbbell",
+      "keywords": ["squat (with|holding) (a |the )?dumbbell", "dumbbell squat", "goblet", "sentadilla con mancuerna", "goblet", "sentadilla copa"],
+      "muscles": ["quads", "glutes"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "dumbbell", "at": "wrist", "upright": true}],
       "frames": [
-        {"at": [0, -3], "uarm": 160, "farm": 15, "label": "De pie, mancuerna pegada al pecho"},
-        {"at": [0, -3], "thigh": 100, "shin": 200, "torso": 35, "neck": 20, "uarm": 172, "farm": 35, "label": "Baja como si te sentaras, espalda recta"}
+        {"at": [0, -3], "uarm": 160, "farm": 15, "label": "Standing, dumbbell against your chest"},
+        {"at": [0, -3], "thigh": 100, "shin": 200, "torso": 35, "neck": 20, "uarm": 172, "farm": 35, "label": "Sit back as if onto a chair, back straight"}
       ]
     },
     "chair_stand": {
-      "name": "Sentarse y levantarse de una silla", "keywords": ["silla", "sentarte y levantarte"],
-      "muscles": ["cuadriceps", "gluteos"], "root": "ankle",
+      "name": "Sit-to-stand from a chair",
+      "keywords": ["chair", "sit ?-?to ?-?stand", "sit down and stand up", "silla", "sentarte y levantarte"],
+      "muscles": ["quads", "glutes"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "line", "p": [-48, -37, -12, -37]}, {"t": "line", "p": [-44, -37, -44, 0]}, {"t": "line", "p": [-15, -37, -15, 0]}, {"t": "line", "p": [-48, -37, -52, -82]}],
       "frames": [
-        {"at": [0, -3], "thigh": 95, "shin": 195, "torso": 15, "uarm": 170, "farm": 60, "label": "Sentado, brazos cruzados sobre el pecho"},
-        {"at": [0, -3], "thigh": 180, "shin": 180, "torso": 0, "uarm": 170, "farm": 60, "label": "Levántate del todo"}
+        {"at": [0, -3], "thigh": 95, "shin": 195, "torso": 15, "uarm": 170, "farm": 60, "label": "Sitting, arms crossed over your chest"},
+        {"at": [0, -3], "thigh": 180, "shin": 180, "torso": 0, "uarm": 170, "farm": 60, "label": "Stand all the way up"}
       ]
     },
     "squat": {
-      "name": "Sentadilla", "keywords": ["sentadilla"],
-      "muscles": ["cuadriceps", "gluteos"], "root": "ankle",
+      "name": "Squat",
+      "keywords": ["squat", "sentadilla"],
+      "muscles": ["quads", "glutes"],
+      "root": "ankle",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [0, -3], "uarm": 90, "farm": 90, "label": "De pie, brazos al frente"},
-        {"at": [0, -3], "thigh": 100, "shin": 200, "torso": 35, "neck": 20, "uarm": 90, "farm": 90, "label": "Baja como si te sentaras, talones en el suelo"}
+        {"at": [0, -3], "uarm": 90, "farm": 90, "label": "Standing, arms forward"},
+        {"at": [0, -3], "thigh": 100, "shin": 200, "torso": 35, "neck": 20, "uarm": 90, "farm": 90, "label": "Sit back as if onto a chair, heels down"}
       ]
     },
     "lunge_back": {
-      "name": "Zancada hacia atrás", "keywords": ["zancada"],
-      "muscles": ["cuadriceps", "gluteos", "isquios"], "root": "ankle", "bendLeg": "down",
+      "name": "Reverse lunge",
+      "keywords": ["lunge", "zancada"],
+      "muscles": ["quads", "glutes", "hamstrings"],
+      "root": "ankle",
+      "bendLeg": "down",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [10, -3], "label": "De pie"},
-        {"at": [10, -3], "thigh": 95, "shin": 180, "ankle2T": [-64, -9], "foot2": 165, "label": "Paso largo atrás y baja la rodilla"}
+        {"at": [10, -3], "label": "Standing"},
+        {"at": [10, -3], "thigh": 95, "shin": 180, "ankle2T": [-64, -9], "foot2": 165, "label": "Long step back and lower your knee"}
       ]
     },
     "glute_bridge": {
-      "name": "Puente de glúteo", "keywords": ["puente"],
-      "muscles": ["gluteos", "isquios"], "root": "shoulder", "bendLeg": "up",
+      "name": "Glute bridge",
+      "keywords": ["bridge", "puente"],
+      "muscles": ["glutes", "hamstrings"],
+      "root": "shoulder",
+      "bendLeg": "up",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-40, -6], "torso": 270, "neck": 268, "uarm": 90, "farm": 90, "foot": 90, "ankleT": [34, -4], "label": "Tumbado, rodillas dobladas, pies apoyados"},
-        {"at": [-40, -6], "torso": 237.3, "neck": 268, "uarm": 90, "farm": 90, "foot": 90, "ankleT": [34, -4], "label": "Sube la cadera apretando los glúteos"}
+        {"at": [-40, -6], "torso": 270, "neck": 268, "uarm": 90, "farm": 90, "foot": 90, "ankleT": [34, -4], "label": "Lying down, knees bent, feet flat"},
+        {"at": [-40, -6], "torso": 237.3, "neck": 268, "uarm": 90, "farm": 90, "foot": 90, "ankleT": [34, -4], "label": "Lift your hips by squeezing your glutes"}
       ]
     },
     "bird_dog": {
-      "name": "Bird dog (a cuatro patas)", "keywords": ["bird dog", "cuadrupedia", "perro de caza", "cuatro patas"],
-      "muscles": ["lumbares", "gluteos", "hombros", "abdomen"], "root": "knee",
+      "name": "Bird dog (on all fours)",
+      "keywords": ["bird ?dog", "all fours", "quadruped", "bird dog", "cuadrupedia", "perro de caza", "cuatro patas"],
+      "muscles": ["lower_back", "glutes", "shoulders", "abs"],
+      "root": "knee",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [-30, -3], "thigh": 180, "shin": 270, "foot": 265, "torso": 75, "label": "A cuatro patas, espalda recta"},
-        {"at": [-30, -3], "thigh": 180, "shin": 270, "foot": 265, "torso": 75, "uarm": 90, "farm": 90, "uarm2": 180, "farm2": 180, "thigh2": 270, "shin2": 270, "foot2": 270, "label": "Estira un brazo y la pierna contraria"}
+        {"at": [-30, -3], "thigh": 180, "shin": 270, "foot": 265, "torso": 75, "label": "On all fours, back straight"},
+        {"at": [-30, -3], "thigh": 180, "shin": 270, "foot": 265, "torso": 75, "uarm": 90, "farm": 90, "uarm2": 180, "farm2": 180, "thigh2": 270, "shin2": 270, "foot2": 270, "label": "Reach out one arm and the opposite leg"}
       ]
     },
     "hinge": {
-      "name": "Peso muerto con piernas casi rectas", "keywords": ["peso muerto", "bisagra"],
-      "muscles": ["isquios", "gluteos", "lumbares"], "root": "ankle",
+      "name": "Hip hinge with dumbbells",
+      "keywords": ["deadlift", "hip hinge", "\\bhinge", "peso muerto", "bisagra"],
+      "muscles": ["hamstrings", "glutes", "lower_back"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "dumbbell", "at": "wrist"}],
       "frames": [
-        {"at": [0, -3], "label": "De pie, espalda recta"},
-        {"at": [0, -3], "thigh": 165, "shin": 175, "torso": 75, "neck": 70, "label": "Lleva la cadera atrás con la espalda recta"}
+        {"at": [0, -3], "label": "Standing, back straight"},
+        {"at": [0, -3], "thigh": 165, "shin": 175, "torso": 75, "neck": 70, "label": "Push your hips back, back straight"}
       ]
     },
     "press": {
-      "name": "Press de hombros", "keywords": ["press"],
-      "muscles": ["hombros", "triceps"], "root": "ankle",
+      "name": "Shoulder press",
+      "keywords": ["shoulder press", "overhead press", "\\bpress\\b", "press"],
+      "muscles": ["shoulders", "triceps"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "dumbbell", "at": "wrist"}],
       "frames": [
-        {"at": [0, -3], "uarm": 140, "farm": 5, "label": "Mancuernas a la altura de los hombros"},
-        {"at": [0, -3], "uarm": 10, "farm": 6, "label": "Empuja hacia arriba hasta estirar los brazos"}
+        {"at": [0, -3], "uarm": 140, "farm": 5, "label": "Dumbbells at shoulder height"},
+        {"at": [0, -3], "uarm": 10, "farm": 6, "label": "Push up until your arms are straight"}
       ]
     },
     "curl": {
-      "name": "Curl de bíceps", "keywords": ["curl"],
-      "muscles": ["biceps", "antebrazos"], "root": "ankle",
+      "name": "Biceps curl",
+      "keywords": ["curl", "curl"],
+      "muscles": ["biceps", "forearms"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "dumbbell", "at": "wrist"}],
       "frames": [
-        {"at": [0, -3], "label": "Brazos estirados"},
-        {"at": [0, -3], "farm": 25, "label": "Sube la mancuerna sin mover el codo"}
+        {"at": [0, -3], "label": "Arms straight"},
+        {"at": [0, -3], "farm": 25, "label": "Lift the dumbbell without moving your elbow"}
       ]
     },
     "arm_circles": {
-      "name": "Círculos de brazos", "keywords": ["circulos de brazos", "brazos y hombros"],
-      "muscles": ["hombros"], "root": "ankle", "loop": true, "speed": 0.45, "label": "Círculos amplios con los brazos estirados",
+      "name": "Arm circles",
+      "keywords": ["circles", "arms and shoulders", "circulos de brazos", "brazos y hombros"],
+      "muscles": ["shoulders"],
+      "root": "ankle",
+      "loop": true,
+      "speed": 0.45,
+      "label": "Big circles with straight arms",
       "props": [{"t": "floor"}],
       "frames": [
         {"at": [0, -3], "uarm": 180, "farm": 180},
@@ -238,13 +299,16 @@
       ]
     },
     "bike": {
-      "name": "Pedalear", "keywords": ["pedal", "bici", "rodillo", "rampa"],
-      "muscles": ["cuadriceps", "gluteos", "gemelos"], "root": "hip", "loop": true, "speed": 0.25, "bendArm": "down", "bendLeg": "right",
-      "label": "Pedalea redondo, espalda relajada",
-      "props": [{"t": "floor"}, {"t": "circle", "p": [-30, -27, 27]}, {"t": "circle", "p": [62, -27, 27]}, {"t": "circle", "p": [16, -40, 13]},
-                {"t": "line", "p": [-30, -27, 16, -40]}, {"t": "line", "p": [16, -40, -2, -86]}, {"t": "line", "p": [-30, -27, -2, -86]},
-                {"t": "line", "p": [16, -40, 50, -80]}, {"t": "line", "p": [-2, -86, 50, -84]}, {"t": "line", "p": [50, -84, 62, -27]},
-                {"t": "line", "p": [50, -84, 58, -97]}, {"t": "line", "p": [-12, -88, 6, -88]}],
+      "name": "Cycling",
+      "keywords": ["pedal", "bike", "cycl", "trainer", "ramp", "pedal", "bici", "rodillo", "rampa"],
+      "muscles": ["quads", "glutes", "calves"],
+      "root": "hip",
+      "loop": true,
+      "speed": 0.25,
+      "bendArm": "down",
+      "bendLeg": "right",
+      "label": "Pedal in smooth circles, back relaxed",
+      "props": [{"t": "floor"}, {"t": "circle", "p": [-30, -27, 27]}, {"t": "circle", "p": [62, -27, 27]}, {"t": "circle", "p": [16, -40, 13]}, {"t": "line", "p": [-30, -27, 16, -40]}, {"t": "line", "p": [16, -40, -2, -86]}, {"t": "line", "p": [-30, -27, -2, -86]}, {"t": "line", "p": [16, -40, 50, -80]}, {"t": "line", "p": [-2, -86, 50, -84]}, {"t": "line", "p": [50, -84, 62, -27]}, {"t": "line", "p": [50, -84, 58, -97]}, {"t": "line", "p": [-12, -88, 6, -88]}],
       "frames": [
         {"at": [0, -92], "torso": 55, "neck": 70, "foot": 100, "wristT": [60, -97], "ankleT": [16, -56], "ankle2T": [16, -30]},
         {"at": [0, -92], "torso": 55, "neck": 70, "foot": 100, "wristT": [60, -97], "ankleT": [29, -43], "ankle2T": [3, -43]},
@@ -253,8 +317,13 @@
       ]
     },
     "run": {
-      "name": "Trotar o correr", "keywords": ["trot", "corr", "carrera"],
-      "muscles": ["cuadriceps", "isquios", "gluteos", "gemelos"], "root": "hip", "loop": true, "speed": 0.2, "label": "Pasos cortos y ligeros, brazos doblados",
+      "name": "Jogging or running",
+      "keywords": ["\\bjog", "\\brun", "trot", "corr", "carrera"],
+      "muscles": ["quads", "hamstrings", "glutes", "calves"],
+      "root": "hip",
+      "loop": true,
+      "speed": 0.2,
+      "label": "Short, light steps, arms bent",
       "props": [{"t": "floor"}],
       "frames": [
         {"at": [0, -74], "torso": 10, "thigh": 135, "shin": 195, "thigh2": 205, "shin2": 250, "uarm": 215, "farm": 120, "uarm2": 150, "farm2": 60},
@@ -264,8 +333,13 @@
       ]
     },
     "walk": {
-      "name": "Andar", "keywords": ["andar", "camin", "paso vivo"],
-      "muscles": ["cuadriceps", "gluteos", "gemelos"], "root": "hip", "loop": true, "speed": 0.32, "label": "Paso a paso, brazos sueltos",
+      "name": "Walking",
+      "keywords": ["walk", "brisk", "andar", "camin", "paso vivo"],
+      "muscles": ["quads", "glutes", "calves"],
+      "root": "hip",
+      "loop": true,
+      "speed": 0.32,
+      "label": "Step by step, arms relaxed",
       "props": [{"t": "floor"}],
       "frames": [
         {"at": [0, -75], "torso": 3, "thigh": 158, "shin": 172, "thigh2": 202, "shin2": 212, "uarm": 202, "farm": 195, "uarm2": 158, "farm2": 150},
@@ -275,19 +349,23 @@
       ]
     },
     "stretch_calf": {
-      "name": "Estiramiento de gemelos en la pared", "keywords": ["estira", "gemelo"],
-      "muscles": ["gemelos"], "root": "ankle",
+      "name": "Calf stretch against a wall",
+      "keywords": ["stretch", "calf", "estira", "gemelo"],
+      "muscles": ["calves"],
+      "root": "ankle",
       "props": [{"t": "floor"}, {"t": "line", "p": [74, 0, 74, -170]}],
       "frames": [
-        {"at": [20, -3], "thigh": 140, "shin": 195, "torso": 25, "wristT": [72, -118], "ankle2T": [-35, -3], "foot2": 100, "label": "Talón de atrás en el suelo, pierna de atrás estirada"}
+        {"at": [20, -3], "thigh": 140, "shin": 195, "torso": 25, "wristT": [72, -118], "ankle2T": [-35, -3], "foot2": 100, "label": "Back heel on the floor, back leg straight"}
       ]
     },
     "stand": {
-      "name": "De pie", "keywords": ["respiracion", "de pie"],
-      "muscles": [], "root": "ankle",
+      "name": "Standing",
+      "keywords": ["breath", "standing", "respiracion", "de pie"],
+      "muscles": [],
+      "root": "ankle",
       "props": [{"t": "floor"}],
       "frames": [
-        {"at": [0, -3], "uarm": 178, "farm": 176, "label": "De pie, relajado"}
+        {"at": [0, -3], "uarm": 178, "farm": 176, "label": "Standing, relaxed"}
       ]
     }
   }

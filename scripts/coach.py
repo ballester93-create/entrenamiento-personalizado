@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Valida el perfil y las sesiones, genera el visor HTML y muestra el progreso de los tests.
+"""Checks the profile and sessions, builds the HTML guide and shows test progress.
 
-  python3 scripts/coach.py check                 # perfil, plan y tests
-  python3 scripts/coach.py check 2026-11-29      # + una sesión (fecha o ruta .yaml)
-  python3 scripts/coach.py render 2026-11-29     # valida y genera sessions/2026-11-29.html
-  python3 scripts/coach.py progress              # evolución de los resultados de tests.json
-  python3 scripts/coach.py figures               # monigotes y músculos disponibles para las sesiones
+  python3 scripts/coach.py check                 # profile, plan and tests
+  python3 scripts/coach.py check 2026-11-29      # + one session (date or path to a .yaml)
+  python3 scripts/coach.py render 2026-11-29     # checks it and builds sessions/2026-11-29.html
+  python3 scripts/coach.py progress              # how the results in tests.json have changed
+  python3 scripts/coach.py figures               # stick figures and muscles available for sessions
 
-  --root DIR   carpeta del atleta (por defecto, la raíz del repo; p. ej. examples/alex)
-  --force      genera el HTML aunque haya errores
+  --root DIR   athlete folder (default: the repository root; e.g. examples/alex)
+  --force      build the HTML even if there are errors
 
-Sale con código 1 si hay errores. Requiere PyYAML (pip install pyyaml).
+Exits with code 1 if there are errors. Needs PyYAML (pip install pyyaml).
 """
 from __future__ import annotations
 
@@ -27,14 +27,14 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:
-    sys.exit("Falta PyYAML → pip install pyyaml")
+    sys.exit("PyYAML is missing → pip install pyyaml")
 
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATE = REPO / "templates" / "session.html"
 FIGURES = REPO / "templates" / "figures.json"
-DAYS_ES = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
 DAYS_EN = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-BODYWEIGHT = {"", "none", "ninguno", "nada", "peso corporal", "bodyweight"}
+DAYS_ES = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
+BODYWEIGHT = {"", "none", "nothing", "bodyweight", "body weight", "ninguno", "nada", "peso corporal"}
 SCREENING = ["heart_condition", "chest_pain", "high_blood_pressure",
              "dizziness_or_fainting", "pregnancy", "medication"]
 REQUIRED = {
@@ -42,27 +42,28 @@ REQUIRED = {
     "athlete": ["basics.age", "basics.height_cm", "experience.level"],
     "material": ["places"],
 }
-# Palabras que el atleta no tiene por qué conocer. Se permiten si van seguidas de una explicación entre paréntesis.
-JARGON = re.compile(r"\b(rpe|rir|ftp|1rm|amrap|emom|hiit|superseries?|core|goblet|tempo|negativas?|"
-                    r"excentric[ao]s?|escapulas?|escapulares?|z[1-5]|zona [1-5])\b(?!\s*\()")
-# id del test: (nombre, unidad, ¿menos es mejor?)  None = depende del objetivo
+# Words the athlete has no reason to know. Allowed when followed by an explanation in brackets.
+JARGON = re.compile(r"\b(rpe|rir|ftp|1rm|amrap|emom|hiit|supersets?|core|goblet|tempo|negatives?|eccentrics?|scapulae?|scapular|"
+                    r"z[1-5]|zone [1-5]|deload|superseries?|negativas?|excentric[ao]s?|escapulas?|escapulares?|zona [1-5])\b(?!\s*\()")
+# test id: (name, unit, is lower better?)  None = depends on the goal
 TESTS = {
-    "resting_hr_bpm": ("Pulso en reposo", "ppm", True),
-    "cooper_m": ("Distancia en 12 min", "m", False),
-    "ftp_w": ("Potencia en bici", "W", False),
-    "pushups": ("Flexiones", "rep.", False),
-    "pushups_knees": ("Flexiones con rodillas", "rep.", False),
-    "pushups_wall": ("Flexiones en pared", "rep.", False),
-    "pull_ups": ("Dominadas", "rep.", False),
-    "dead_hang_s": ("Colgado de la barra", "s", False),
-    "chair_stand_30s": ("Levantarse de la silla (30 s)", "rep.", False),
-    "plank_s": ("Plancha", "s", False),
-    "weight_kg": ("Peso", "kg", None),
-    "waist_cm": ("Cintura", "cm", True),
+    "resting_hr_bpm": ("Resting heart rate", "bpm", True),
+    "cooper_m": ("Distance in 12 min", "m", False),
+    "ftp_w": ("Bike power", "W", False),
+    "pushups": ("Push-ups", "reps", False),
+    "pushups_knees": ("Knee push-ups", "reps", False),
+    "pushups_wall": ("Wall push-ups", "reps", False),
+    "pull_ups": ("Pull-ups", "reps", False),
+    "dead_hang_s": ("Hanging from the bar", "s", False),
+    "chair_stand_30s": ("Chair stands (30 s)", "reps", False),
+    "plank_s": ("Plank", "s", False),
+    "weight_kg": ("Weight", "kg", None),
+    "waist_cm": ("Waist", "cm", True),
 }
+UNIT_WORDS = {"bpm": "beats per minute", "W": "watts", "reps": "reps", "s": "seconds", "m": "meters"}
 
 
-# ── utilidades ──────────────────────────────────────────────────────────────
+# ── helpers ─────────────────────────────────────────────────────────────────
 def norm(text) -> str:
     text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode()
     return " ".join(text.lower().split())
@@ -84,7 +85,7 @@ def as_list(value) -> list:
 
 def day_index(day) -> int | None:
     d = norm(day)[:3]
-    return DAYS_ES.index(d) if d in DAYS_ES else DAYS_EN.index(d) if d in DAYS_EN else None
+    return DAYS_EN.index(d) if d in DAYS_EN else DAYS_ES.index(d) if d in DAYS_ES else None
 
 
 def to_date(value) -> dt.date | None:
@@ -99,7 +100,7 @@ def to_date(value) -> dt.date | None:
 
 
 def number(value) -> float | None:
-    """Mayor número de un texto: "3-5" → 5, "40 min" → 40."""
+    """Largest number in a text: "3-5" → 5, "40 min" → 40."""
     nums = re.findall(r"\d+(?:[.,]\d+)?", str(value if value is not None else ""))
     return max(float(n.replace(",", ".")) for n in nums) if nums else None
 
@@ -122,8 +123,8 @@ def load_json(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
-        return {"_error": f"JSON no válido ({e})"}
-    return data if isinstance(data, dict) else {"_error": "debe ser un objeto JSON {…}"}
+        return {"_error": f"invalid JSON ({e})"}
+    return data if isinstance(data, dict) else {"_error": "must be a JSON object {…}"}
 
 
 def exercises(session):
@@ -134,7 +135,7 @@ def exercises(session):
 
 
 def session_load(s) -> float:
-    """Carga = esfuerzo × minutos (real si hay feedback, planificada si no)."""
+    """Load = effort × minutes (actual if there is feedback, planned otherwise)."""
     fb = s.get("feedback") or {}
     if fb.get("done") == "no":
         return 0
@@ -159,7 +160,7 @@ def figures() -> dict:
 
 
 def figure_for(ex: dict, cat: dict) -> str | None:
-    """El monigote de la sesión (figure) o el primero cuyas palabras clave encajan con el nombre."""
+    """The session's stick figure (figure) or the first one whose keywords match the name."""
     if ex.get("figure") is False:
         return None
     if ex.get("figure") in cat["figures"]:
@@ -173,9 +174,9 @@ def describe(test_id: str):
         return TESTS[test_id]
     m = re.fullmatch(r"rm1_(.+)_kg", test_id)
     if m:
-        return (f"Peso máximo en {m.group(1).replace('_', ' ')}", "kg", False)
-    suffixes = (("_bpm", "ppm"), ("_m", "m"), ("_w", "W"), ("_s", "s"), ("_kg", "kg"), ("_cm", "cm"))
-    return (test_id, next((u for s, u in suffixes if test_id.endswith(s)), "rep."), False)
+        return (f"Max weight in {m.group(1).replace('_', ' ')}", "kg", False)
+    suffixes = (("_bpm", "bpm"), ("_m", "m"), ("_w", "W"), ("_s", "s"), ("_kg", "kg"), ("_cm", "cm"))
+    return (test_id, next((u for s, u in suffixes if test_id.endswith(s)), "reps"), False)
 
 
 class Report:
@@ -190,115 +191,115 @@ class Report:
         for m in self.warnings:
             print(f"⚠ {m}")
         if not self.errors:
-            print("✔ Sin errores" + (f" ({len(self.warnings)} avisos)" if self.warnings else ""))
+            print("✔ No errors" + (f" ({len(self.warnings)} warnings)" if self.warnings else ""))
 
 
-# ── comprobaciones ──────────────────────────────────────────────────────────
+# ── checks ──────────────────────────────────────────────────────────────────
 def check_profile(root: Path, rep: Report) -> dict:
     p = {name: load(root / f"{name}.yaml") for name in ("goals", "athlete", "material", "plan")}
     p["tests"] = load_json(root / "tests.json")
     for name, keys in REQUIRED.items():
         missing = [k for k in keys if empty(get(p[name], k))]
         if missing:
-            rep.errors.append(f"{name}.yaml: falta {', '.join(missing)} → /alta")
+            rep.errors.append(f"{name}.yaml: missing {', '.join(missing)} → /onboard")
     if get(p["athlete"], "current_activity") is None:
-        rep.errors.append("athlete.yaml: falta current_activity ([] si no hace nada) → /alta")
+        rep.errors.append("athlete.yaml: missing current_activity ([] if they do nothing) → /onboard")
 
     screening = get(p["athlete"], "health.screening") or {}
     unanswered = [k for k in SCREENING if not isinstance(screening.get(k), bool)]
     if unanswered:
-        rep.errors.append(f"athlete.yaml: cribado sin responder ({', '.join(unanswered)}) → /alta")
+        rep.errors.append(f"athlete.yaml: health screening not answered ({', '.join(unanswered)}) → /onboard")
     yes = [k for k in SCREENING if screening.get(k) is True]
     if yes and get(p["athlete"], "health.medical_clearance.cleared") is not True:
-        rep.errors.append(f"Cribado con 'sí' en {', '.join(yes)}: primero el médico, luego el plan.")
+        rep.errors.append(f"Screening answered 'yes' to {', '.join(yes)}: doctor first, then the plan.")
 
     avail = get(p["goals"], "availability") or {}
     for d in avail.get("days") or []:
         if day_index(d) is None:
-            rep.errors.append(f"goals.yaml: día '{d}' no reconocido (lun mar mie jue vie sab dom)")
+            rep.errors.append(f"goals.yaml: day '{d}' not recognised (mon tue wed thu fri sat sun)")
     per_week = number(avail.get("days_per_week"))
     if per_week and avail.get("days") and per_week != len(avail["days"]):
-        rep.warnings.append("goals.yaml: days_per_week no coincide con la lista de days")
+        rep.warnings.append("goals.yaml: days_per_week does not match the list of days")
 
     tests = p["tests"]
     if "_error" in tests:
         rep.errors.append(f"tests.json: {tests.pop('_error')}")
     for n, r in enumerate(tests.get("results") or [], 1):
         if not (isinstance(r, dict) and to_date(r.get("date")) and isinstance(r.get("values"), dict)):
-            rep.errors.append(f"tests.json: el resultado {n} necesita date (AAAA-MM-DD) y values {{…}}")
+            rep.errors.append(f"tests.json: result {n} needs a date (YYYY-MM-DD) and values {{…}}")
     return p
 
 
 def check_status(p: dict, root: Path, day: dt.date, rep: Report, session: dict | None):
     goals, tests, plan = p["goals"], p["tests"], p["plan"]
-    info, rep.info = rep.info, []  # el resumen va antes que la carga
+    info, rep.info = rep.info, []  # the summary goes before the load
     if get(goals, "main.goal"):
-        rep.info.append(f"Objetivo: {get(goals, 'main.goal')} · {get(goals, 'main.deadline') or 'sin fecha'}")
+        rep.info.append(f"Goal: {get(goals, 'main.goal')} · {get(goals, 'main.deadline') or 'no date'}")
 
     start, weeks = to_date(get(plan, "block.start")), number(get(plan, "block.weeks"))
     if not start:
-        rep.warnings.append("plan.yaml: sin bloque → /plan lo crea")
+        rep.warnings.append("plan.yaml: no block → /plan creates one")
     else:
         week = (day - start).days // 7 + 1
         deload = week in (get(plan, "block.deload_weeks") or [])
-        rep.info.append(f"Bloque: {get(plan, 'block.name')} · semana {week}/{f'{weeks:g}' if weeks else '?'}"
-                        + (" (semana suave)" if deload else ""))
+        rep.info.append(f"Block: {get(plan, 'block.name')} · week {week}/{f'{weeks:g}' if weeks else '?'}"
+                        + (" (easy week)" if deload else ""))
         if weeks and week > weeks:
-            rep.warnings.append("plan.yaml: el bloque ha terminado → test y bloque nuevo")
+            rep.warnings.append("plan.yaml: the block is over → test and a new block")
 
     due = to_date(tests.get("next_due"))
     if not tests.get("results"):
-        rep.warnings.append("tests.json: sin resultados → /test")
+        rep.warnings.append("tests.json: no results → /test")
     elif due:
-        rep.info.append(f"Próximo test: {due}")
+        rep.info.append(f"Next test: {due}")
         if due <= day and (session or {}).get("type") != "test":
-            rep.warnings.append(f"Toca test (next_due {due}) → /test")
+            rep.warnings.append(f"Test is due (next_due {due}) → /test")
 
     files = sorted((root / "sessions").glob("*.yaml"))
     if files:
         last = load(files[-1])
-        rep.info.append(f"Sesiones: {len(files)} · última {files[-1].stem} ({'con' if last.get('feedback') else 'sin'} feedback)")
+        rep.info.append(f"Sessions: {len(files)} · latest {files[-1].stem} ({'with' if last.get('feedback') else 'no'} feedback)")
     rep.info += info
 
 
 def check_session(path: Path, p: dict, rep: Report) -> dict:
     s = load(path)
     if not s:
-        rep.errors.append(f"{path}: no existe o está vacío")
+        rep.errors.append(f"{path}: does not exist or is empty")
         return s
     day = to_date(s.get("date"))
     if not day:
-        rep.errors.append(f"{path.name}: falta 'date' (AAAA-MM-DD)")
+        rep.errors.append(f"{path.name}: missing 'date' (YYYY-MM-DD)")
         return s
 
-    # día y duración
+    # day and duration
     avail = get(p["goals"], "availability") or {}
     days = {day_index(d) for d in avail.get("days") or []}
     if days and day.weekday() not in days:
-        rep.warnings.append(f"{day} ({DAYS_ES[day.weekday()]}) no es un día disponible en goals.yaml")
+        rep.warnings.append(f"{day} ({DAYS_EN[day.weekday()]}) is not an available day in goals.yaml")
     total = number(s.get("duration_min")) or 0
     limit = number(avail.get("minutes_per_session"))
     if not total:
-        rep.warnings.append("Sin duración (duration_min)")
+        rep.warnings.append("No duration (duration_min)")
     elif limit and total > limit:
-        rep.errors.append(f"Dura {total:g} min y solo hay {limit:g} disponibles")
+        rep.errors.append(f"Takes {total:g} min but only {limit:g} are available")
     if number(s.get("effort")) is None:
-        rep.warnings.append("Sin esfuerzo objetivo de la sesión (effort)")
+        rep.warnings.append("No target effort for the session (effort)")
     blocks = [b or {} for b in s.get("blocks") or []]
-    if s.get("type") != "test" and not any(norm(b.get("name")).startswith(("calent", "warm")) for b in blocks):
-        rep.warnings.append("Sin bloque de calentamiento")
+    if s.get("type") != "test" and not any(norm(b.get("name")).startswith(("warm", "calent")) for b in blocks):
+        rep.warnings.append("No warm-up block")
 
-    # lugar y material
+    # place and equipment
     places = get(p["material"], "places") or {}
     place = next((k for k in places if norm(k) == norm(s.get("place"))), None)
     if place is None:
-        rep.errors.append(f"Lugar '{s.get('place')}' no está en material.yaml ({', '.join(map(str, places)) or 'vacío'})")
+        rep.errors.append(f"Place '{s.get('place')}' is not in material.yaml ({', '.join(map(str, places)) or 'empty'})")
     kit = places.get(place)
-    full_gym = isinstance(kit, str) and norm(kit) == "completo"
+    full_gym = isinstance(kit, str) and norm(kit) in ("full", "completo")
     have = [norm(k) for k in kit] if isinstance(kit, dict) else []
 
     avoid = [norm(a) for a in get(p["athlete"], "health.avoid") or [] if a]
-    beginner = norm(get(p["athlete"], "experience.level")) == "nunca"
+    beginner = norm(get(p["athlete"], "experience.level")) == "never"
     battery = p["tests"].get("battery") or []
     cat = figures()
     has_test = False
@@ -306,43 +307,43 @@ def check_session(path: Path, p: dict, rep: Report) -> dict:
         name = ex.get("name") or "?"
         steps = as_list(ex.get("how"))
         if not steps:
-            rep.errors.append(f"'{name}': faltan los pasos de cómo se hace (how)")
+            rep.errors.append(f"'{name}': missing the how-to steps (how)")
         for n, text in enumerate(steps, 1):
             if not isinstance(text, str):
-                rep.errors.append(f"'{name}': el paso {n} de how no es texto (si lleva ': ', ponlo entre comillas)")
+                rep.errors.append(f"'{name}': step {n} of how is not text (if it contains ': ', put it in quotes)")
         if all(empty(ex.get(k)) for k in ("reps", "seconds", "minutes", "test")):
-            rep.errors.append(f"'{name}': falta cuánto hacer (reps, seconds, minutes o test)")
+            rep.errors.append(f"'{name}': missing how much to do (reps, seconds, minutes or test)")
         fig = ex.get("figure")
         if fig not in (None, False) and fig not in cat["figures"]:
-            rep.errors.append(f"'{name}': figure '{fig}' no existe → python3 scripts/coach.py figures")
+            rep.errors.append(f"'{name}': figure '{fig}' does not exist → python3 scripts/coach.py figures")
         bad = [m for m in as_list(ex.get("muscles")) if m not in cat["muscles"]]
         if bad:
-            rep.errors.append(f"'{name}': músculos desconocidos {bad} → python3 scripts/coach.py figures")
+            rep.errors.append(f"'{name}': unknown muscles {bad} → python3 scripts/coach.py figures")
         if fig is None and not ex.get("test") and not figure_for(ex, cat):
-            rep.warnings.append(f"'{name}': sin monigote → añade figure (python3 scripts/coach.py figures)")
+            rep.warnings.append(f"'{name}': no stick figure → add figure (python3 scripts/coach.py figures)")
         if ex.get("test"):
             has_test = True
             if battery and ex["test"] not in battery:
-                rep.warnings.append(f"Test '{ex['test']}' no está en la batería de tests.json")
+                rep.warnings.append(f"Test '{ex['test']}' is not in the battery in tests.json")
         for field in ("name", "alt"):
             hit = next((a for a in avoid if a in norm(ex.get(field))), None)
             if hit:
-                rep.errors.append(f"'{ex.get(field)}' choca con health.avoid ('{hit}')")
+                rep.errors.append(f"'{ex.get(field)}' clashes with health.avoid ('{hit}')")
         if place is not None and not full_gym:
             gear = ex.get("equipment")
             for item in gear if isinstance(gear, list) else [gear]:
                 item = norm(item)
                 if item not in BODYWEIGHT and not any(item in h or h in item for h in have if h):
-                    rep.errors.append(f"'{name}' usa '{item}', que no hay en '{place}'")
+                    rep.errors.append(f"'{name}' uses '{item}', which is not available at '{place}'")
         effort = number(ex.get("effort"))
         if effort is not None and not 1 <= effort <= 10:
-            rep.errors.append(f"'{name}': esfuerzo {effort:g} fuera de 1–10")
+            rep.errors.append(f"'{name}': effort {effort:g} outside 1–10")
         elif effort and beginner and effort > 8:
-            rep.warnings.append(f"'{name}': esfuerzo {effort:g} alto para alguien que nunca ha entrenado")
+            rep.warnings.append(f"'{name}': effort {effort:g} is high for someone who has never trained")
     if s.get("type") == "test" and not has_test:
-        rep.warnings.append("Sesión de test sin ningún ejercicio con 'test: <id>'")
+        rep.warnings.append("Test session without any exercise with 'test: <id>'")
 
-    # lenguaje para alguien que no sabe nada de entrenamiento
+    # language for someone who knows nothing about training
     texts = [s.get("title"), s.get("why")]
     for b in blocks:
         texts += [b.get("name"), b.get("why"), b.get("rest_note")]
@@ -350,7 +351,7 @@ def check_session(path: Path, p: dict, rep: Report) -> dict:
         texts += [ex.get("name"), ex.get("notes"), ex.get("alt"), *map(str, as_list(ex.get("how")))]
     jargon = sorted({m.group(1) for t in texts for m in JARGON.finditer(norm(t))})
     if jargon:
-        rep.warnings.append(f"Palabras técnicas para el atleta: {', '.join(jargon)} → usa palabras sencillas o explícalas entre paréntesis")
+        rep.warnings.append(f"Technical words for the athlete: {', '.join(jargon)} → use plain words or explain them in brackets")
 
     past = history(path.parent, day)
     check_progression(past, s, rep)
@@ -373,30 +374,30 @@ def check_progression(past, s, rep: Report):
         if weight and key in last:
             prev, d = last[key]
             if weight > prev * 1.10 and weight - prev > 2.5:
-                rep.warnings.append(f"'{ex.get('name')}': {prev:g} → {weight:g} kg (+{(weight / prev - 1) * 100:.0f} %) desde el {d}")
+                rep.warnings.append(f"'{ex.get('name')}': {prev:g} → {weight:g} kg (+{(weight / prev - 1) * 100:.0f} %) since {d}")
 
 
 def check_weekly_load(past, s, day: dt.date, rep: Report):
     week = session_load(s) + sum(session_load(o) for d, o in past if (day - d).days < 7)
     before = [o for d, o in past if 7 <= (day - d).days < 28]
     if len(before) < 3:
-        rep.info.append(f"Carga 7 días: {week:.0f} (esfuerzo × min; poco historial para comparar)")
+        rep.info.append(f"7-day load: {week:.0f} (effort × min; not enough history to compare)")
         return
     base = sum(session_load(o) for o in before) / 3
-    rep.info.append(f"Carga 7 días: {week:.0f} · media de las 3 semanas previas: {base:.0f}")
+    rep.info.append(f"7-day load: {week:.0f} · average of the previous 3 weeks: {base:.0f}")
     if base and week > 1.3 * base:
-        rep.warnings.append(f"Carga de 7 días {week / base:.2f} × la media previa (> 1,3)")
+        rep.warnings.append(f"7-day load is {week / base:.2f} × the previous average (> 1.3)")
 
 
-# ── progreso de los tests ───────────────────────────────────────────────────
+# ── test progress ───────────────────────────────────────────────────────────
 def progress(tests: dict):
     results = [r for r in tests.get("results") or [] if isinstance(r, dict)]
     if not results:
-        print("tests.json todavía no tiene resultados → /test")
+        print("tests.json has no results yet → /test")
         return
     results.sort(key=lambda r: str(r.get("date")))
     ids = list(dict.fromkeys([*(tests.get("battery") or []), *(k for r in results for k in r.get("values") or {})]))
-    rows = [["Test", *(str(r.get("date")) for r in results), "Cambio"]]
+    rows = [["Test", *(str(r.get("date")) for r in results), "Change"]]
     for tid in ids:
         name, unit, lower = describe(tid)
         values = [(r.get("values") or {}).get(tid) for r in results]
@@ -414,17 +415,17 @@ def progress(tests: dict):
         if n == 0:
             print("  ".join("─" * w for w in widths))
     if tests.get("next_due"):
-        print(f"\nPróximo test: {tests['next_due']}")
+        print(f"\nNext test: {tests['next_due']}")
 
 
-# ── versión fija de la guía (se ve aunque el visor no ejecute JavaScript) ──
-# Misma geometría que el monigote de templates/session.html (Monigote): si cambias una, cambia la otra.
+# ── fixed version of the guide (visible even if the viewer does not run JavaScript) ──
+# Same geometry as the stick figure in templates/session.html (Stickman): if you change one, change the other.
 LEN = {"torso": 50, "neck": 7, "head": 9, "uarm": 27, "farm": 25, "thigh": 38, "shin": 36, "foot": 12}
 LIMBS = {"wrist": ("shoulder", "uarm", "farm", "Arm"), "wrist2": ("shoulder", "uarm2", "farm2", "Arm"),
          "ankle": ("hip", "thigh", "shin", "Leg"), "ankle2": ("hip", "thigh2", "shin2", "Leg")}
 HINT = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
-MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
-WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
 def _dir(a):
@@ -496,7 +497,7 @@ def _pose(fig, f):
 
 
 def figure_html(cat: dict, fid: str, muscles: list) -> str:
-    """Las posiciones clave del monigote, quietas, como SVG."""
+    """The stick figure's key positions, still, as SVG."""
     fig = cat["figures"][fid]
     frames = fig["frames"] if not fig.get("loop") else [fig["frames"][0], fig["frames"][len(fig["frames"]) // 2]]
     poses = [_pose(fig, f) for f in frames]
@@ -562,22 +563,22 @@ def figure_html(cat: dict, fid: str, muscles: list) -> str:
     single = fig["frames"][0].get("label") if len(frames) == 1 else fig.get("label")
     chips = "".join(f'<span class="mchip">{H.escape(cat["muscles"][m]["name"])}</span>' for m in muscles if m in cat["muscles"])
     return (f'<div class="figbox">{"".join(out)}</div>' + (f'<p class="figlabel">{H.escape(single)}</p>' if single else "")
-            + (f'<p class="lbl">Músculos que trabajan:</p><div class="mchips">{chips}</div>' if chips else ""))
+            + (f'<p class="lbl">Muscles worked:</p><div class="mchips">{chips}</div>' if chips else ""))
 
 
 def effort_words(n, strength: bool) -> str:
     n = round(number(n) or 0)
     if not n:
         return ""
-    label = "muy fácil" if n <= 2 else "suave" if n <= 4 else "moderado" if n <= 6 else "duro" if n <= 8 else "muy duro" if n == 9 else "máximo"
+    label = "very easy" if n <= 2 else "easy" if n <= 4 else "moderate" if n <= 6 else "hard" if n <= 8 else "very hard" if n == 9 else "all-out"
     left = 10 - n
     if strength:
-        tail = ("para con margen, sintiendo que podrías hacer 4 o más" if left >= 4
-                else f"para cuando sientas que podrías hacer {left} más" if left >= 1 else "hasta que no salga ni una más")
+        tail = ("stop with plenty left, feeling you could do 4 or more" if left >= 4
+                else f"stop when you feel you could do {left} more" if left >= 1 else "until you can't do another one")
     else:
-        tail = ("podrías ir cantando" if n <= 2 else "puedes charlar con frases largas" if n <= 4 else "puedes hablar con frases cortas"
-                if n <= 6 else "solo te salen unas palabras" if n <= 8 else "no puedes hablar")
-    return f"Esfuerzo {n} de 10 ({label}): {tail}."
+        tail = ("you could sing" if n <= 2 else "you can chat in full sentences" if n <= 4 else "you can talk in short sentences"
+                if n <= 6 else "you can only say a few words" if n <= 8 else "you can't talk")
+    return f"Effort {n} out of 10 ({label}): {tail}."
 
 
 def _dur(t) -> str:
@@ -586,24 +587,25 @@ def _dur(t) -> str:
 
 
 def static_html(s: dict) -> str:
-    """La sesión entera en HTML fijo: lo que se ve si el visor no ejecuta JavaScript (p. ej. la app de ChatGPT en el móvil)."""
+    """The whole session as fixed HTML: what shows if the viewer does not run JavaScript (e.g. the ChatGPT app on a phone)."""
     e, cat = H.escape, figures()
     day = to_date(s.get("date"))
-    when = f"{WEEKDAYS[day.weekday()]}, {day.day} de {MONTHS[day.month - 1]}" if day else ""
+    when = f"{WEEKDAYS[day.weekday()]}, {day.day} {MONTHS[day.month - 1]}" if day else ""
     eff = round(number(s.get("effort")) or 0)
     chips = [c for c in (when, s.get("place"), effort_words(eff, False).split(":")[0] if eff else "") if c]
-    out = [f'<div class="top"><h1>{e(str(s.get("title") or "Sesión"))}</h1><div class="meta">~{number(s.get("duration_min")) or "?":g} min</div></div>' if number(s.get("duration_min")) else
-           f'<div class="top"><h1>{e(str(s.get("title") or "Sesión"))}</h1></div>',
-           '<section class="card"><div class="tag">' + ("Día de test" if s.get("type") == "test" else "Tu sesión") + "</div>",
+    title = e(str(s.get("title") or "Session"))
+    minutes = number(s.get("duration_min"))
+    out = [f'<div class="top"><h1>{title}</h1>' + (f'<div class="meta">~{minutes:g} min</div>' if minutes else "") + "</div>",
+           '<section class="card"><div class="tag">' + ("Test day" if s.get("type") == "test" else "Your session") + "</div>",
            '<div class="chips">' + "".join(f'<span class="chip">{e(str(c))}</span>' for c in chips) + "</div>"]
     if s.get("why"):
         out.append(f'<p class="note">{e(str(s["why"]))}</p>')
-    out.append('<p class="note"><b>Versión sin animaciones.</b> Esta app no muestra la guía interactiva (temporizador, voz y monigote en movimiento). '
-               "Para usarla completa, abre este archivo con el navegador (Safari o Chrome).</p></section>")
+    out.append('<p class="note"><b>Version without animations.</b> This app does not show the interactive guide (timer, voice and moving stick figure). '
+               "To use all of it, open this file in a browser (Safari or Chrome).</p></section>")
     for b in s.get("blocks") or []:
         b = b or {}
         rounds = int(number(b.get("rounds")) or 1)
-        head = e(str(b.get("name") or "Bloque")) + (f" <small>{rounds} rondas</small>" if rounds > 1 else "")
+        head = e(str(b.get("name") or "Block")) + (f" <small>{rounds} rounds</small>" if rounds > 1 else "")
         out.append(f'<section class="sblk"><h2>{head}</h2>')
         if b.get("why"):
             out.append(f'<p class="why">{e(str(b["why"]))}</p>')
@@ -614,20 +616,20 @@ def static_html(s: dict) -> str:
             times = f"{rounds} × " if rounds > 1 else f"{sets} × " if sets > 1 else ""
             if ex.get("test"):
                 unit = describe(ex["test"])[1]
-                amt = f"Test: apunta tu resultado ({ {'ppm': 'pulsaciones por minuto', 'W': 'vatios', 'rep.': 'repeticiones', 's': 'segundos', 'm': 'metros'}.get(unit, unit)})"
+                amt = f"Test: enter your result ({UNIT_WORDS.get(unit, unit)})"
             elif reps not in (None, ""):
                 nums = re.findall(r"\d+(?:[.,]\d+)?", str(reps))
                 big = f"{nums[0]}–{nums[-1]}" if len(nums) >= 2 else nums[0] if nums else str(reps)
                 extra = re.sub(r"\d+(?:[.,]\d+)?(\s*[-–]\s*\d+(?:[.,]\d+)?)?", "", str(reps)).strip()
-                amt = f"{times}{big} repeticiones" + (f" {extra}" if extra else "")
+                amt = f"{times}{big} reps" + (f" {extra}" if extra else "")
             elif ex.get("seconds") not in (None, ""):
                 amt = times + (f"{ex['seconds']} s" if re.search(r"\d\s*[-–]\s*\d", str(ex["seconds"])) else _dur(ex["seconds"]))
             elif ex.get("minutes") not in (None, ""):
                 amt = times + f"{ex['minutes']} min"
             else:
                 amt = ""
-            bits = [amt] + ([f"con {ex['load']}"] if ex.get("load") else []) + ([f"descanso {_dur(ex['rest_s'])}"] if ex.get("rest_s") else [])
-            out.append(f'<article class="sx"><h3>{e(str(ex.get("name") or "Ejercicio"))}</h3><p class="amt">{e(" · ".join(x for x in bits if x))}</p>')
+            bits = [amt] + ([f"with {ex['load']}"] if ex.get("load") else []) + ([f"rest {_dur(ex['rest_s'])}"] if ex.get("rest_s") else [])
+            out.append(f'<article class="sx"><h3>{e(str(ex.get("name") or "Exercise"))}</h3><p class="amt">{e(" · ".join(x for x in bits if x))}</p>')
             if ex.get("effort"):
                 out.append(f'<p class="note">{e(effort_words(ex["effort"], reps not in (None, "")))}</p>')
             steps = [str(x) for x in as_list(ex.get("how"))]
@@ -636,36 +638,37 @@ def static_html(s: dict) -> str:
             if ex.get("notes"):
                 out.append(f'<p class="note">{e(str(ex["notes"]))}</p>')
             if ex.get("alt"):
-                out.append(f'<p class="note"><b>Si no te sale o te molesta:</b> {e(str(ex["alt"]))}</p>')
+                out.append(f'<p class="note"><b>If you can\'t do it or it hurts:</b> {e(str(ex["alt"]))}</p>')
             fid = figure_for(ex, cat)
             if fid:
                 muscles = [m for m in (as_list(ex.get("muscles")) or cat["figures"][fid].get("muscles") or []) if m in cat["muscles"]]
                 out.append(figure_html(cat, fid, muscles))
             out.append("</article>")
-        rests = ([f"Entre rondas: descanso {_dur(b['rest_s'])}"] if rounds > 1 and b.get("rest_s") else []) + \
-                ([f"Al acabar el bloque: descanso {_dur(b['rest_after_s'])}"] if b.get("rest_after_s") else [])
+        rests = ([f"Between rounds: rest {_dur(b['rest_s'])}"] if rounds > 1 and b.get("rest_s") else []) + \
+                ([f"After the block: rest {_dur(b['rest_after_s'])}"] if b.get("rest_after_s") else [])
         if rests:
             out.append(f'<p class="why">{e(" · ".join(rests))}</p>')
         out.append("</section>")
-    out.append('<p class="note">Al acabar, el coach te preguntará cómo te ha ido: si la hiciste entera, cuánto te costó del 1 al 10, si te dolió algo y tus repeticiones.</p>')
+    out.append('<p class="note">When you finish, the coach will ask how it went: whether you did all of it, how hard it was from 1 to 10, '
+               "whether anything hurt, and your reps.</p>")
     return "\n".join(out)
 
 
-# ── visor HTML ──────────────────────────────────────────────────────────────
+# ── HTML guide ──────────────────────────────────────────────────────────────
 def render(path: Path, s: dict) -> Path:
     html = TEMPLATE.read_text(encoding="utf-8")
     data = json.dumps(s, ensure_ascii=False, default=str).replace("</", "<\\/")
     html, n = re.subn(r'(<script id="session-data" type="application/json">).*?(</script>)',
                       lambda m: m.group(1) + data + m.group(2), html, count=1, flags=re.S)
     if n != 1:
-        sys.exit(f"{TEMPLATE} no tiene <script id=\"session-data\">")
+        sys.exit(f"{TEMPLATE} has no <script id=\"session-data\">")
     figs = json.dumps(json.loads(FIGURES.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = re.sub(r'(<script id="figures-data" type="application/json">).*?(</script>)',
                   lambda m: m.group(1) + figs + m.group(2), html, count=1, flags=re.S)
     html, n = re.subn(r'(<div id="static" class="wrap">).*?(</div><!-- /static -->)',
                       lambda m: m.group(1) + static_html(s) + m.group(2), html, count=1, flags=re.S)
     if n != 1:
-        sys.exit(f"{TEMPLATE} no tiene <div id=\"static\">")
+        sys.exit(f"{TEMPLATE} has no <div id=\"static\">")
     out = path.with_suffix(".html")
     out.write_text(html, encoding="utf-8")
     return out
@@ -674,15 +677,15 @@ def render(path: Path, s: dict) -> Path:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["check", "render", "progress", "figures"])
-    ap.add_argument("session", nargs="?", help="fecha AAAA-MM-DD o ruta a la sesión .yaml")
-    ap.add_argument("--root", type=Path, default=REPO, help="carpeta del atleta")
-    ap.add_argument("--force", action="store_true", help="genera el HTML aunque haya errores")
+    ap.add_argument("session", nargs="?", help="date YYYY-MM-DD or path to the session .yaml")
+    ap.add_argument("--root", type=Path, default=REPO, help="athlete folder")
+    ap.add_argument("--force", action="store_true", help="build the HTML even if there are errors")
     args = ap.parse_args()
     root = args.root.resolve()
 
     if args.command == "figures":
         cat = figures()
-        print("figure                 movimiento                              músculos por defecto")
+        print("figure                 movement                                default muscles")
         for k, f in cat["figures"].items():
             print(f"{k:<22} {f.get('name', ''):<39} {', '.join(f.get('muscles') or [])}")
         print("\nmuscles: " + ", ".join(f"{k} ({m['name']})" for k, m in cat["muscles"].items()))
@@ -694,7 +697,7 @@ def main():
         progress(tests)
         return
     if args.command == "render" and not args.session:
-        ap.error("render necesita una sesión")
+        ap.error("render needs a session")
 
     rep = Report()
     profile = check_profile(root, rep)
@@ -710,7 +713,7 @@ def main():
 
     if args.command == "render" and session:
         if rep.errors and not args.force:
-            sys.exit("No se genera el HTML: corrige los errores (o usa --force).")
+            sys.exit("HTML not built: fix the errors (or use --force).")
         print(f"→ {render(path, session)}")
     sys.exit(1 if rep.errors else 0)
 

@@ -1,137 +1,137 @@
 date: 2026-11-29
-title: Barras del parque
-type: entreno
-place: parque
+title: Park bars
+type: training
+place: park
 duration_min: 30
 effort: 7
-block: {name: Fuerza de tirón · bloque 2, week: 2}
+block: {name: Pulling strength · block 2, week: 2}
 why: >-
-  El jueves hiciste 4, 4, 3 y 3 dominadas y 8, 7, 7 y 6 fondos: hoy repetimos, buscando una
-  más en las últimas rondas. Sin piernas: el martes 01/12 es el test de potencia en la bici.
+  On Thursday you did 4, 4, 3 and 3 pull-ups and 8, 7, 7 and 6 dips: today we repeat, aiming
+  for one more in the last rounds. No legs: Tuesday 1 December is the bike power test.
 
 blocks:
-  - name: Calentamiento
-    why: Hombros y omóplatos listos antes de colgarte con todo tu peso.
+  - name: Warm-up
+    why: Shoulders and shoulder blades ready before you hang your full body weight.
     rest_after_s: 45
     exercises:
-      - name: Trote suave
+      - name: Easy jog
         figure: run
-        equipment: zapatillas de correr
+        equipment: running shoes
         seconds: 60
         effort: 3
         how:
-          - Trota alrededor del parque a un ritmo en el que podrías charlar.
-      - name: Círculos de brazos y hombros
+          - Jog around the park at a pace where you could chat.
+      - name: Arm and shoulder circles
         figure: arm_circles
         seconds: 45
         how:
-          - De pie, con los brazos estirados a los lados.
-          - Haz círculos amplios hacia delante y luego hacia atrás.
-          - Termina abriendo y cerrando los brazos delante del pecho.
-      - name: Bajar los hombros colgado
+          - Stand with your arms stretched out to the sides.
+          - Make big circles forwards and then backwards.
+          - Finish by opening and closing your arms in front of your chest.
+      - name: Shoulder pulls while hanging
         figure: scap_pull
-        equipment: barra de dominadas
+        equipment: pull-up bar
         reps: 8
         how:
-          - Cuélgate de la barra con los brazos estirados.
-          - Sin doblar los codos, baja los hombros lejos de las orejas y junta los omóplatos.
-          - Aguanta un segundo y suelta.
-        notes: Es un movimiento pequeño; los codos no se doblan.
-      - name: Colgado relajado
+          - Hang from the bar with straight arms.
+          - Without bending your elbows, pull your shoulders down away from your ears and squeeze your shoulder blades.
+          - Hold for a second and let go.
+        notes: It's a small movement; your elbows don't bend.
+      - name: Relaxed hang
         figure: hang
-        equipment: barra de dominadas
+        equipment: pull-up bar
         seconds: 20
         how:
-          - Cuélgate con los brazos estirados y deja los hombros sueltos.
-          - Respira tranquilo.
-      - name: Flexiones fáciles
+          - Hang with straight arms and let your shoulders relax.
+          - Breathe calmly.
+      - name: Easy push-ups
         figure: pushup
         reps: 8
         how:
-          - Manos en el suelo, algo más abiertas que los hombros; cuerpo recto de la cabeza a los pies.
-          - Baja despacio hasta casi tocar el suelo con el pecho y sube.
-        alt: Flexiones con las rodillas apoyadas
-      - name: Dominadas de prueba
+          - Hands on the floor, slightly wider than your shoulders; body straight from head to feet.
+          - Lower slowly until your chest almost touches the floor, then push back up.
+        alt: Push-ups with your knees on the floor
+      - name: Practice pull-ups
         figure: pullup
-        equipment: barra de dominadas
+        equipment: pull-up bar
         reps: 2-3
         how:
-          - Haz 2 dominadas fáciles, como se explica en el bloque A.
-          - "Si no salen limpias, haz 3 bajadas lentas: sube de un salto y baja contando hasta 3."
+          - Do 2 easy pull-ups, as explained in block A.
+          - "If they don't come out clean, do 3 slow lowers: jump up and lower for a count of 3."
 
-  - name: Bloque A · fuerza
+  - name: Block A · strength
     why: >-
-      Dos ejercicios seguidos y descanso, 4 veces: tirar y empujar con todo tu peso. Para
-      cuando sientas que podrías hacer 2 más: es para ganar fuerza, no para acabar agotado.
+      Two exercises back to back, then rest, 4 times: pulling and pushing your full body weight.
+      Stop when you feel you could do 2 more: it's for getting stronger, not for wearing yourself out.
     rounds: 4
     rest_s: 90
-    rest_note: Descanso completo; sacude los brazos y respira.
+    rest_note: Full rest; shake out your arms and breathe.
     rest_after_s: 60
     exercises:
-      - name: Dominadas
+      - name: Pull-ups
         figure: pullup
-        muscles: [espalda, biceps, antebrazos]
-        equipment: barra de dominadas
+        muscles: [upper_back, biceps, forearms]
+        equipment: pull-up bar
         reps: 3-5
         effort: 8
         how:
-          - Agarra la barra con las palmas hacia delante y las manos a la anchura de los hombros.
-          - Tira hasta que la barbilla pase la barra, sin balancearte.
-          - Baja controlando hasta estirar los brazos del todo.
-        notes: Si haces menos de 3, completa con bajadas lentas de 5 segundos (sube de un salto).
-        alt: Bajadas lentas de 5 segundos
-      - name: Fondos en paralelas
+          - Grab the bar with your palms facing forward and your hands shoulder-width apart.
+          - Pull until your chin passes the bar, without swinging.
+          - Lower under control until your arms are fully straight.
+        notes: If you do fewer than 3, finish with slow 5-second lowers (jump up).
+        alt: Slow 5-second lowers
+      - name: Parallel bar dips
         figure: dip
-        muscles: [triceps, pecho, hombros]
-        equipment: paralelas
+        muscles: [triceps, chest, shoulders]
+        equipment: parallel bars
         reps: 6-8
         effort: 8
         how:
-          - Sujétate en las paralelas con los brazos estirados.
-          - Baja doblando los codos hacia atrás hasta que el hombro quede a la altura del codo.
-          - Empuja hasta estirar los brazos, sin rebotar abajo.
-        alt: Fondos en el banco, con los pies en el suelo
+          - Hold yourself up on the parallel bars with straight arms.
+          - Lower by bending your elbows backwards until your shoulder is level with your elbow.
+          - Push until your arms are straight, without bouncing at the bottom.
+        alt: Bench dips, with your feet on the floor
 
-  - name: Bloque B · más repeticiones
-    why: Dos ejercicios seguidos, 3 veces, para pecho, brazos y abdomen.
+  - name: Block B · more reps
+    why: Two exercises back to back, 3 times, for chest, arms and abs.
     rounds: 3
     rest_s: 60
-    rest_note: Agua y a por la siguiente ronda.
+    rest_note: Some water and on to the next round.
     exercises:
-      - name: Flexiones con los pies en el banco
+      - name: Push-ups with your feet on the bench
         figure: pushup_feet_up
-        muscles: [pecho, triceps, hombros]
-        equipment: banco
+        muscles: [chest, triceps, shoulders]
+        equipment: bench
         reps: 10-12
         effort: 7
         how:
-          - Pies en el banco (40–50 cm de alto) y manos en el suelo, algo más abiertas que los hombros.
-          - Mantén el cuerpo recto, sin dejar caer la cadera.
-          - Baja en 2 segundos hasta casi tocar el suelo con el pecho y sube.
-        alt: Flexiones normales en el suelo
-      - name: Rodillas al pecho colgado
+          - Feet on the bench (40–50 cm high) and hands on the floor, slightly wider than your shoulders.
+          - Keep your body straight, without letting your hips sag.
+          - Lower over 2 seconds until your chest almost touches the floor, then push back up.
+        alt: Normal push-ups on the floor
+      - name: Hanging knee raises
         figure: knee_raise_hang
-        muscles: [abdomen, antebrazos]
-        equipment: barra de dominadas
+        muscles: [abs, forearms]
+        equipment: pull-up bar
         reps: 8-10
         effort: 7
         how:
-          - Cuélgate de la barra con los brazos estirados.
-          - Sube las rodillas hacia el pecho sin balancearte.
-          - Bájalas despacio, contando hasta 2.
-        alt: Rodillas al pecho sentado en el banco
+          - Hang from the bar with straight arms.
+          - Bring your knees up toward your chest without swinging.
+          - Lower them slowly, for a count of 2.
+        alt: Knees to chest sitting on the bench
 
-  - name: Vuelta a casa
-    why: Es un extra para soltar las piernas; no se aprieta.
+  - name: Home stretch
+    why: It's an extra to loosen your legs; don't push it.
     exercises:
-      - name: Vuelta corriendo a casa
+      - name: Run back home
         figure: run
-        equipment: zapatillas de correr
+        equipment: running shoes
         minutes: 5-10
         effort: 4
         how:
-          - Corre suave, a un ritmo en el que podrías charlar.
-          - Si llevas reloj, que el pulso no pase de 145.
-          - Pulsa Terminar al llegar.
+          - Run easy, at a pace where you could chat.
+          - If you're wearing a watch, keep your heart rate below 145.
+          - Tap Finish when you get home.
 
 feedback:

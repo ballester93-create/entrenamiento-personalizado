@@ -1,13 +1,13 @@
-# Ejemplo ficticio · ver material.yaml en la raíz para la plantilla comentada
+# Fictional example · see material.yaml at the root for the commented template
 
-default: parque
+default: park
 places:
-  casa:
-    rodillo inteligente: mide la potencia; tiene app con test de rampa
-    bici de carretera:
-  parque:
-    barra de dominadas:
-    paralelas:
-    banco: 45 cm de alto
-    zapatillas de correr: el parque está a 5–10 min corriendo
+  home:
+    smart trainer: measures power; its app has a ramp test
+    road bike:
+  park:
+    pull-up bar:
+    parallel bars:
+    bench: 45 cm high
+    running shoes: the park is a 5–10 min run away
 notes:
